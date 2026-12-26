@@ -25,7 +25,7 @@ const OFFICE_KANA: Record<string, string> = {
 
 type Phase = "asking" | "revealed" | "known" | "unknown";
 
-export function MapCredit() {
+export function Footer() {
   return (
     <footer>
       地図：
@@ -33,6 +33,7 @@ export function MapCredit() {
         「地球地図日本」（国土地理院）
       </a>
       を加工して作成。琵琶湖は Natural Earth。はなれた島の一部は省いています。
+      <small className="copyright">© 2026 Takashi Matsumura</small>
     </footer>
   );
 }
@@ -336,7 +337,7 @@ export function Quiz({ player, onExit }: { player: Player; onExit: () => void })
           </div>
         )}
 
-        <MapCredit />
+        <Footer />
       </aside>
     </main>
   );

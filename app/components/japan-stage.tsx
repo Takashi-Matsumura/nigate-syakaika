@@ -4,6 +4,10 @@ import { PREFECTURES, type Prefecture } from "../data/prefectures";
 
 type Shape = { map: string; silhouette: string; box: number[]; center: number[] };
 const shapes = mapData.shapes as Record<string, Shape>;
+export function shapeOf(id: number) {
+  return shapes[id];
+}
+
 const { width: W, height: H, inset, lake } = mapData;
 const SHIGA = 25;
 

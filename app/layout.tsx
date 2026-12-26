@@ -9,8 +9,8 @@ const zenMaru = Zen_Maru_Gothic({
 });
 
 export const metadata: Metadata = {
-  title: "とどうふけん シルエットクイズ",
-  description: "シルエットを見て都道府県を当て、日本地図に色をぬっていくクイズ",
+  title: "ニガテじゃない｜都道府県シルエット",
+  description: "シルエットを見て都道府県を当て、日本地図に色をぬっていく、小学生のための学習クイズ",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

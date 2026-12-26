@@ -1,5 +1,5 @@
-import { Quiz } from "./components/quiz";
+import { App } from "./components/app";
 
 export default function Home() {
-  return <Quiz />;
+  return <App />;
 }

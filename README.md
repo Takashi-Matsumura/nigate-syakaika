@@ -1,36 +1,84 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ニガテじゃない — 都道府県シルエット
 
-## Getting Started
+「覚える」のが嫌いな小学生のための、社会科の学習クイズです。
+都道府県のシルエットを見て、声に出して答えると、シルエットが日本地図の本来の場所へ飛んでいきます。
 
-First, run the development server:
+「ニガテじゃない」は、苦手な教科を遊びに変えるシリーズで、これが1作目です。
+
+## 遊び方
+
+1. 3つのアイコン（北海道・群馬県・沖縄県）から1つを選び、初めてならニックネームを登録する
+2. シルエットを見て、どこの都道府県かを声に出して答える
+3. 「答えを見る」で、県名と地図上の場所を確かめる
+4. 「わかった！」か「まだ」を自分で選ぶ
+
+- ヒントは「場所 → 有名なもの → さいしょの文字」の3段階で、何回見ても減点はありません
+- 「まだ」にした県は、数問あとにもう一度出ます
+- 「わかった！」の県は日本地図に色がつきます。47都道府県の制覇を目指します
+
+| キー | 動き |
+|---|---|
+| `Enter` | 答えを見る／次の問題へ |
+| `H` | ヒント |
+| `1` / `2` | わかった！／まだ |
+| `M` | わたしの地図 |
+
+タイトル画面はスマートフォンの縦画面を基準にしています。クイズ画面は今のところパソコン向けの配置で、今後スマートフォンに合わせていく予定です。
+
+## 記録とプライバシー
+
+ニックネームと進み具合は、遊んだブラウザの中（localStorage）にだけ保存します。サーバには送りません。
+パスワードはなく、同じブラウザを使う人は、だれの記録でも開けます。別の端末への引き継ぎはできません。
+
+## 動かし方
+
+Node.js 22 以上を用意してください。
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+http://localhost:3000 を開きます。フォントを取得するため、開発時とビルド時はインターネット接続が必要です。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+使っている技術は Next.js、React、TypeScript、Tailwind CSS です。
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| 場所 | 内容 |
+|---|---|
+| `app/components/` | タイトル画面、クイズ、地図 |
+| `app/data/prefectures.ts` | 県名、ヒント、豆知識 |
+| `app/data/map.json` | 地図とシルエットの形（生成したファイル） |
+| `app/lib/` | プレイヤーと進み具合の保存、出題順 |
+| `scripts/build-map.mjs` | `map.json` を作り直すスクリプト（手順はファイルの先頭） |
 
-## Learn More
+## データの出典
 
-To learn more about Next.js, take a look at the following resources:
+| データ | 出典 |
+|---|---|
+| 都道府県の形と位置 | 「地球地図日本」（国土地理院）を加工。下の「ライセンス」を参照 |
+| 琵琶湖の形 | Natural Earth |
+| 県名・読みがな・県庁所在地・地方の区分、ヒント（名物）、豆知識 | 特定の資料からの転載ではなく、一般的な知識をもとに生成 AI（Claude）を使って書いたもの |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+ヒントと豆知識は、**まだ公的な資料との照合をしていません**。「日本一」や面積、生産量などは、年によって変わることもあります。
+まちがいを見つけたら、Issue で教えてください。
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## ライセンス
 
-## Deploy on Vercel
+ソースコードと、このリポジトリのために書いた文章・アイコンは [MIT License](LICENSE) です。
+**地図データは MIT の対象外**で、次の条件に従います。
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| 素材 | 使っている場所 | 条件 |
+|---|---|---|
+| [地球地図日本](https://www.gsi.go.jp/kankyochiri/gm_jpn.html)（国土地理院） | `app/data/map.json`、`app/icon.svg` | [国土地理院コンテンツ利用規約](https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html)（公共データ利用規約 第1.0版）。出典と、加工したことの記載が必要 |
+| [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) | `app/data/map.json` の琵琶湖 | パブリックドメイン |
+| [Zen Maru Gothic](https://github.com/googlefonts/zen-marugothic) | 画面の文字（ビルド時に取得。リポジトリには含まない） | SIL Open Font License 1.1 |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+出典の記載：
+
+> 「地球地図日本」（国土地理院）（https://www.gsi.go.jp/kankyochiri/gm_jpn.html）を加工して作成
+
+地球地図日本は、[dataofjapan/land](https://github.com/dataofjapan/land) が TopoJSON に変換したものを元に、投影、間引き、一部の島の省略、沖縄・奄美の別枠への配置を行っています。国土地理院が作成したものではありません。
+
+このアプリを改造して公開するときも、地図を使う場合は上の出典を残してください。
+
+npm パッケージは、それぞれのライセンス（主に MIT、ISC、BSD、Apache-2.0）に従います。

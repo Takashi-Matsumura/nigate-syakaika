@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PREFECTURES, REGIONS, TOTAL, hintsFor } from "../data/prefectures";
 import {
   EMPTY_PROGRESS,
@@ -9,16 +9,22 @@ import {
   pickNext,
   saveProgress,
 } from "../lib/progress";
+import type { Player } from "../lib/players";
+import { Avatar } from "./avatar";
 import { JapanStage } from "./japan-stage";
 
 type Phase = "asking" | "revealed" | "known" | "unknown";
 
-const noSubscribe = () => () => {};
-
-/** 出題はランダムで、記録はブラウザの中にあるため、ブラウザでだけ描画する */
-export function Quiz() {
-  const inBrowser = useSyncExternalStore(noSubscribe, () => true, () => false);
-  return inBrowser ? <Game /> : <main className="game" aria-busy="true" />;
+export function MapCredit() {
+  return (
+    <footer>
+      地図：
+      <a href="https://www.gsi.go.jp/kankyochiri/gm_jpn.html" target="_blank" rel="noreferrer">
+        「地球地図日本」（国土地理院）
+      </a>
+      を加工して作成。びわ湖は Natural Earth。はなれた島の一部は省いています。
+    </footer>
+  );
 }
 
 function streakMessage(streak: number) {
@@ -28,8 +34,8 @@ function streakMessage(streak: number) {
   return "やったね！";
 }
 
-function Game() {
-  const [progress, setProgress] = useState(loadProgress);
+export function Quiz({ player, onExit }: { player: Player; onExit: () => void }) {
+  const [progress, setProgress] = useState(() => loadProgress(player.id));
   const [retries, setRetries] = useState<Retry[]>([]);
   const [turn, setTurn] = useState(0);
   const [currentId, setCurrentId] = useState(() => pickNext(progress.collected, [], 0, null));
@@ -47,7 +53,7 @@ function Game() {
 
   const update = (next: typeof progress) => {
     setProgress(next);
-    saveProgress(next);
+    saveProgress(player.id, next);
   };
 
   const showHint = () => setHintCount((n) => Math.min(n + 1, hints.length));
@@ -158,7 +164,14 @@ function Game() {
 
       <aside className="panel">
         <header className="panel-head">
-          <h1>とどうふけん シルエットクイズ</h1>
+          <h1 className="sr-only">ニガテじゃない 都道府県シルエット</h1>
+          <button type="button" className="btn btn-quiet player-chip" onClick={onExit} aria-label={`${player.name}。タイトルにもどる`}>
+            <Avatar id={player.avatar} />
+            <span>
+              {player.name}
+              <small>タイトルへ</small>
+            </span>
+          </button>
           <button type="button" className="btn btn-quiet" onClick={mapOpen ? closeMap : () => setMapOpen(true)}>
             {mapOpen ? "クイズにもどる" : "わたしの地図"} <kbd>M</kbd>
           </button>
@@ -265,7 +278,7 @@ function Game() {
           </div>
         )}
 
-        <footer>地図の出典：地球地図日本（加工して作成）、Natural Earth。はなれた島の一部は省いています。</footer>
+        <MapCredit />
       </aside>
     </main>
   );

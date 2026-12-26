@@ -1,14 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // サーバを使わず、ファイルだけで配れる形（out フォルダ）に書き出す
+  output: "export",
   experimental: {
     agentFeedback: true,
   },
-  // 開発中、サーバ関数に渡したパスキーがターミナルに表示されるのを防ぐ
-  logging: { serverFunctions: false },
-  cacheComponents: true,
-  partialPrefetching: true,
   turbopack: {
     rules: {
       "*.css": {

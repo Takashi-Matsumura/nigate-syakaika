@@ -24,6 +24,13 @@
   --region-shikoku: oklch(80% 0.15 130);
   --region-kyushu: oklch(72% 0.16 0);
 
+  --chara-green: oklch(74% 0.13 160);
+  --chara-blue: oklch(72% 0.12 255);
+  --chara-purple: oklch(70% 0.14 310);
+  --chara-orange: oklch(76% 0.14 60);
+  --chara-wood: oklch(92% 0.05 80);
+  --chara-metal: oklch(86% 0.015 240);
+
   --burst-0: var(--sun);
   --burst-1: var(--coral);
   --burst-2: var(--region-tohoku);
@@ -393,6 +400,17 @@ rt {
   letter-spacing: -0.03em;
 }
 
+/* 背の低いスマホでも、フッターまで一画面に収める */
+@media (max-height: 700px) {
+  .title-screen {
+    padding-top: max(16px, env(safe-area-inset-top));
+  }
+
+  .title-screen h1 {
+    font-size: min(16vw, 5.5rem);
+  }
+}
+
 .title-screen h1 span {
   display: block;
   white-space: nowrap;
@@ -467,62 +485,6 @@ rt {
   text-decoration: underline;
 }
 
-.slots {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.slot {
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  width: 100%;
-  height: 100%;
-  padding: 14px 4px 12px;
-  border-radius: 20px;
-  background: var(--paper);
-  cursor: pointer;
-  transition: transform 140ms var(--ease-out);
-}
-
-.slot:hover:not(:disabled) {
-  transform: translateY(-3px);
-}
-
-.slot:active:not(:disabled) {
-  transform: translateY(2px);
-}
-
-.slot:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 3px;
-}
-
-.slot:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.slot .avatar {
-  width: min(22vw, 96px);
-  height: min(22vw, 96px);
-  margin-bottom: 8px;
-}
-
-.slot strong {
-  max-width: 100%;
-  font-size: 0.875rem;
-  font-weight: 900;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-
-.slot small {
-  font-size: 0.75rem;
-  color: var(--ink-soft);
-}
-
 .avatar {
   flex: none;
   width: 44px;
@@ -530,7 +492,22 @@ rt {
   overflow: visible;
 }
 
-.avatar path {
+.avatar-body {
+  stroke: var(--ink);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.avatar :is(.limb, .crease) {
+  fill: none;
+}
+
+.avatar .crease {
+  stroke-width: 2.5;
+}
+
+.avatar[data-shadow="true"] .avatar-body :not(.limb, .crease) {
   fill: var(--ink);
 }
 
@@ -546,10 +523,6 @@ rt {
   transition: transform 120ms var(--ease-out);
 }
 
-.slot:hover:not(:disabled) .eyes {
-  scale: 1.2;
-}
-
 .eyes {
   transition: scale 180ms var(--ease-out);
   transform-box: fill-box;
@@ -557,12 +530,66 @@ rt {
   animation: blink 5s infinite;
 }
 
-li:nth-child(2) .eyes {
-  animation-delay: -1.7s;
+/* はじめての画面に、全員がならぶ */
+.cast {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  padding-block: 12px;
 }
 
-li:nth-child(3) .eyes {
-  animation-delay: -3.4s;
+.cast .avatar {
+  width: 100%;
+  height: auto;
+}
+
+.avatar-preview {
+  display: grid;
+  justify-items: center;
+}
+
+.avatar-preview .avatar {
+  width: min(140px, 20dvh);
+  height: min(140px, 20dvh);
+}
+
+.avatar-preview strong {
+  font-size: 1.5rem;
+  font-weight: 900;
+}
+
+.avatar-grid {
+  /* 見えない選択ボタンが、ページの高さを伸ばさないようにする */
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.avatar-grid label {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 6px;
+  border: 3px solid transparent;
+  border-radius: 14px;
+  background: var(--paper);
+  cursor: pointer;
+}
+
+.avatar-grid .avatar {
+  width: 100%;
+  height: 100%;
+}
+
+.avatar-grid label:has(:checked) {
+  border-color: var(--ink);
+  background: var(--sun);
+}
+
+.avatar-grid label:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 1px;
 }
 
 .field {
@@ -604,10 +631,6 @@ li:nth-child(3) .eyes {
   position: fixed;
   z-index: 10;
   inset: 12px 12px auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
   max-width: 440px;
   margin-inline: auto;
   padding: 12px 16px;
@@ -615,10 +638,6 @@ li:nth-child(3) .eyes {
   border-radius: 16px;
   font-weight: 700;
   background: var(--paper);
-}
-
-.save-error .btn {
-  flex: none;
 }
 
 .grades {
@@ -970,8 +989,7 @@ kbd {
 
 @media (prefers-reduced-motion: reduce) {
   .silhouette,
-  .btn,
-  .slot {
+  .btn {
     transition: none;
   }
 

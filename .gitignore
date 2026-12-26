@@ -10,7 +10,11 @@
 !.yarn/releases
 !.yarn/versions
 
-# players and progress (SQLite)
+# cloudflare
+/.wrangler/
+.dev.vars*
+
+# SQLite に保存していたころの記録
 /data/
 
 # testing

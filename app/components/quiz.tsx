@@ -8,6 +8,7 @@ import {
   type Retry,
   pickNext,
 } from "../lib/progress";
+import type { CharacterId } from "../data/characters";
 import { Avatar } from "./avatar";
 import { Furigana } from "./furigana";
 import { JapanStage } from "./japan-stage";
@@ -44,7 +45,7 @@ function streakMessage(streak: number) {
 }
 
 type QuizProps = {
-  player: { name: string; avatar: number };
+  player: { name: string; avatar: CharacterId };
   initialProgress: Progress;
   onSave: (progress: Progress) => void;
   onExit: () => void;

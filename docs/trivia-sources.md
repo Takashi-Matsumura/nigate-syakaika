@@ -1,6 +1,6 @@
-# 豆知識の出典
+# 豆知識とヒントの出典
 
-`app/data/prefectures.ts` の豆知識を資料と照合した記録です（2026年12月27日）。
+`app/data/prefectures.ts` の豆知識とヒントの「有名な物」を資料と照合した記録です（2026年12月27日）。
 資料の多くは、本文ではなくウェブ検索の結果に出た内容で確かめています。「直接」は、そのページや PDF 自体を読んだものです。
 
 ## 公的機関の資料で確かめたもの
@@ -50,11 +50,75 @@
 | 宮崎 | プロ野球のキャンプ地 | [NPB](https://npb.jp/camp/2026/spr_g.html) |
 | 山形 | 県の形が人の横顔に見える | [RAG Music](https://www.ragnet.co.jp/yamagata-trivia/2) |
 
+## あとから確かめた豆知識
+
+| 県 | 内容 | 資料 |
+|---|---|---|
+| 兵庫 | 日本海・瀬戸内海・太平洋に面する（「2つの海」から直した） | [兵庫県](https://web.pref.hyogo.lg.jp/ac02/ab_hyogo.html) |
+| 岩手 | リアス海岸は宮古市あたりから南。北側は海岸段丘と高いがけ（南側と分かるように直した） | [環境省](https://www.env.go.jp/nature/nationalparks/list/sanriku-fukko/feature/story/) |
+| 愛知 | 知多半島は南へ、渥美半島は西へのびる（「下につき出た」を直した） | [防災科学技術研究所](https://dil.bosai.go.jp/workshop/06kouza_kankyo/pdf/46_mikawawan.pdf) |
+| 新潟 | 米の作付面積・収穫量は全国1位（令和7年） | [新潟県](https://www.pref.niigata.lg.jp/uploaded/attachment/490553.pdf) |
+| 三重 | 伊賀は「忍びの里 伊賀・甲賀」として日本遺産 | [文化庁](https://www.bunka.go.jp/seisaku/bunkazai/nihon_isan/pdf/94455401_01.pdf) |
+| 京都 | 北は日本海に面する | [京都府](https://www.pref.kyoto.jp/kaigan/) |
+| 秋田・石川 | 男鹿半島、能登半島 | [国土交通省（男鹿）](https://www.mlit.go.jp/kokudoseisaku/chisei/kokudoseisaku_chisei_tk_000116.html)、[（能登）](https://www.mlit.go.jp/kokudoseisaku/chisei/kokudoseisaku_chisei_tk_000118.html) |
+| 高知 | 東西に細長い扇の形（「つばさを広げたような形」はこのアプリの言い方） | [高知地方気象台](https://www.jma-net.go.jp/kochi/shosai/chisei_kishou.html) |
+| 埼玉 | 海に面していない8県の1つ | [マイナビニュース](https://news.mynavi.jp/article/20240216-2862088/) |
+
+青森・岩手・秋田・山形・群馬・千葉・神奈川・石川・静岡・愛知・兵庫・愛媛・高知の形の説明は、クイズのシルエットを見て、文と合っていることも確かめた。
+
+## ヒントの「有名な物」
+
+その県の名物・名所として資料に出てくるかを確かめた（順位は問わない）。
+
+| 県 | 内容 | 資料 |
+|---|---|---|
+| 北海道・秋田・茨城・千葉・富山・福井・山梨・静岡・三重・大阪・和歌山・鳥取・島根・広島・山口・香川・愛媛・高知・長崎・宮崎・鹿児島・沖縄 | じゃがいも、きりたんぽ、納豆、落花生、ホタルイカ、カニ、ぶどう、うなぎ、伊勢えび、たこ焼き、梅干しとみかん、カニ、しじみ、お好み焼きとかき、ふぐ、うどん、みかん、かつおのたたき、ちゃんぽん、チキン南蛮、さつまいもと黒ぶた、ゴーヤー | [農林水産省 うちの郷土料理](https://www.maff.go.jp/j/keikaku/syokubunka/k_ryouri/index.html) の各県のページ（直接） |
+| 北海道 | ラベンダー畑 | [nippon.com](https://www.nippon.com/ja/guide-to-japan/gu900111/) |
+| 青森 | りんご、ねぶた祭 | [東北農政局](https://www.maff.go.jp/tohoku/tiiki/aomori/attach/pdf/250908-17.pdf)、[国土交通省](https://www.mlit.go.jp/tagengo-db/common/001554072.pdf) |
+| 岩手 | わかめ（令和5年の養殖は全国2位） | [岩手県](https://www2.suigi.pref.iwate.jp/wp-content/uploads/2025/08/20250818fisheryiwate.pdf) |
+| 宮城 | 牛タン、七夕祭り | [東北観光推進機構](https://www.tohokukanko.jp/features/detail_64.html)、[nippon.com](https://www.nippon.com/ja/guide-to-japan/gu008003/) |
+| 山形・福島 | さくらんぼ、もも | [東北農政局](https://www.maff.go.jp/tohoku/stinfo/bunseki/attach/pdf/maffnabi-65.pdf) |
+| 福島 | 赤べこ、喜多方ラーメン | [国土交通省](https://www.mlit.go.jp/tagengo-db/common/001653707.pdf)、[喜多方市](https://www.city.kitakata.fukushima.jp/soshiki/syoukan/35388.html) |
+| 茨城 | メロン | [関東農政局](https://www.maff.go.jp/kanto/chiikinet/ibaraki/ibarakitokei_bunnseki/attach/pdf/ibarakibunseki-3.pdf) |
+| 栃木 | いちご、ぎょうざ | [関東農政局](https://www.maff.go.jp/kanto/chiikinet/tochigi/attach/pdf/index-47.pdf)、[政府広報](https://www.gov-online.go.jp/eng/publicity/book/hlj/html/201911/201911_06_jp.html) |
+| 群馬 | だるま、こんにゃく、草津温泉 | [高崎市](https://www.city.takasaki.gunma.jp/site/sightseeing/3052.html)、[農林水産省](https://www.maff.go.jp/j/kanbo/tiho/15sonota/2026PDF/todouhuken_gaiyou2026-10.pdf)、[nippon.com](https://www.nippon.com/ja/guide-to-japan/gu005002/) |
+| 埼玉 | 草加せんべい、深谷ねぎ | [HugKum](https://hugkum.sho.jp/525833)、[深谷市](https://www.city.fukaya.saitama.jp/material/files/group/3/11-04-011.pdf) |
+| 東京 | スカイツリー | [東京の観光公式サイト](https://www.gotokyo.org/jp/spot/6/index.html) |
+| 神奈川 | 中華街、鎌倉の大仏 | [観光庁](https://www.mlit.go.jp/kankocho/cruise/jp/detail/019/documents/kanko.pdf)、[神奈川県](https://www.pref.kanagawa.jp/osirase/0602/feelshonan/sightseeing/1066/index.html) |
+| 新潟 | 佐渡島の金山 | [新潟県](https://www.pref.niigata.lg.jp/site/sado-goldmine/sg-040.html) |
+| 富山 | チューリップ | [富山県](https://www.pref.toyama.jp/documents/12353/2-3hukudokuhon20p7_p12_1.pdf) |
+| 石川 | 兼六園、輪島ぬり | [ANA](https://www.ana.co.jp/ja/be/japan-travel-planner/ishikawa/0000005.html)、[文化庁](https://online.bunka.go.jp/heritages/detail/160148) |
+| 福井 | きょうりゅうの化石 | [科学技術振興機構](https://scienceportal.jst.go.jp/explore/reports/20241015_e01/index.html) |
+| 長野 | 信州そば、レタス | [長野県](https://www.pref.nagano.lg.jp/koho/shinshu/shoku.html)、[関東農政局](https://www.maff.go.jp/kanto/seisan/engei/yasai/pdf/R7yasai.pdf) |
+| 岐阜 | 鵜飼 | [岐阜市](https://www.city.gifu.lg.jp/kankoubunka/bunkazai/1013873/1013874.html) |
+| 静岡 | お茶（令和7年産の生産量は全国2位） | [静岡県](https://www.pref.shizuoka.jp/kensei/information/myshizuoka/1002256/1040939/1011293.html) |
+| 愛知 | 自動車、金のしゃちほこ、みそカツ | [愛知県](https://www.pref.aichi.jp/soshiki/ricchitsusho/miryoku-kouzou.html)、[名古屋城](https://www.nagoyajo.city.nagoya.jp/guide/kinshachi/)、[愛知県の観光サイト](https://aichinow.pref.aichi.jp/features/detail/429/) |
+| 三重 | 伊勢神宮 | [三重県](https://www.bunka.pref.mie.lg.jp/646580347590006.htm) |
+| 滋賀 | たぬきの焼き物 | [国土交通省](https://www.mlit.go.jp/tagengo-db/R6-00387.html) |
+| 京都 | 金閣寺、八つ橋 | [京都市](https://www.city.kyoto.lg.jp/bunshi/page/0000005633.html)、[京都市（八ツ橋発祥地）](https://www2.city.kyoto.lg.jp/somu/rekishi/fm/ishibumi/html/sa022.html) |
+| 大阪 | 通天閣 | [文化庁](https://online.bunka.go.jp/heritages/detail/190430) |
+| 兵庫 | 姫路城 | [姫路市](https://www.city.himeji.lg.jp/castle/0000007744.html) |
+| 奈良 | 鹿 | [奈良県](https://www.pref.nara.lg.jp/site/park/1003.html) |
+| 鳥取 | 砂丘、梨 | [環境省](https://www.env.go.jp/park/sanin/guide/view.html)、[農林水産省](https://www.maff.go.jp/j/kanbo/tiho/15sonota/2026PDF/todouhuken_gaiyou2026-31.pdf) |
+| 岡山 | ももたろう、きびだんご | [岡山県観光連盟](https://www.okayama-kanko.jp/feature/momotarou)、[農林水産省](https://www.maff.go.jp/j/syokuiku/kodomo_navi/cuisine/cuisine5_3.html) |
+| 広島 | もみじまんじゅう | [国土交通省](https://www.mlit.go.jp/tagengo-db/R1-00504.html) |
+| 山口 | 秋吉台 | [山口県観光連盟](https://yamaguchi-tourism.jp/spot/detail_14537.html) |
+| 徳島 | 阿波おどり、すだち | [内閣府](https://www5.cao.go.jp/j-j/cr/cr07/chr07_3-5-5.html)、[中国四国農政局](https://www.maff.go.jp/chushi/heya/attach/pdf/riw8-4.pdf) |
+| 愛媛 | 道後温泉、タオル | [るるぶ](https://rurubu.jp/andmore/article/22105)、[総務省](https://www.soumu.go.jp/main_content/000652482.pdf) |
+| 高知 | よさこい祭り、坂本龍馬 | [内閣府](https://www5.cao.go.jp/j-j/cr/cr07/chr07_3-5-5.html)、[高知市](https://www.city.kochi.kochi.jp/site/kanko/ryoma-syoukai.html) |
+| 福岡 | めんたいこ、とんこつラーメン | [福岡県観光連盟（めんたいこ）](https://www.crossroadfukuoka.jp/feature/mentaiko)、[（ラーメン）](https://www.crossroadfukuoka.jp/feature/noodles) |
+| 佐賀 | 有田焼、のり | [佐賀県](https://www.pref.saga.lg.jp/kiji00325421/index.html)、[農林水産省](https://www.maff.go.jp/j/kanbo/tiho/attach/pdf/todouhuken_gaiyou-18.pdf) |
+| 長崎 | カステラ | [nippon.com](https://www.nippon.com/ja/column/g00492/) |
+| 熊本 | すいか | [九州農政局](https://www.maff.go.jp/kyusyu/toukei/pdf/2025natuyasumi.all.pdf) |
+| 大分 | 別府温泉、干ししいたけ | [別府市](https://www.city.beppu.oita.jp/sangyou/onsen/detail4.html)、[農林水産省](https://www.maff.go.jp/j/kanbo/tiho/15sonota/todouhuken_gaiyou2025-44.pdf) |
+| 宮崎 | マンゴー | [農林水産省](https://www.maff.go.jp/j/kanbo/tiho/15sonota/todouhuken_gaiyou2025-45.pdf) |
+| 沖縄 | シーサー、さとうきび | [沖縄県](https://www.pref.okinawa.jp/kyoiku/kodomo/1002657/1002666/1002667.html)、[農林水産省](https://www.maff.go.jp/j/kanbo/tiho/15sonota/2026PDF/todouhuken_gaiyou2026-47.pdf) |
+
+この表にない言葉（白川郷、東大寺の大仏、出雲大社、オリーブ、金ぱく、めがね、桜島、阿蘇山など）は、上の豆知識の表の資料で確かめた。
+
 ## まだ確かめていないもの
 
-- 新潟：米作りがトップクラス（全国の都道府県別の表を読めなかった）
-- 三重：伊賀は忍者のふるさと
-- 岩手：リアス海岸／埼玉：海なし県
-- 秋田・石川・神奈川・愛知・愛媛の半島、京都・兵庫が面する海、新潟の佐渡島、高知の県の形
-- ヒントの「有名な物」（47都道府県すべて）
+- 個別に調べていないもの：北海道の牛乳、秋田のなまはげと山形の花がさ祭りの公的な資料、東京が首都であること、神奈川の箱根、山梨・静岡の富士山、長野の高い山々、兵庫の神戸の港と淡路島
+- 公的な資料では確かめられていないもの：岩手のわんこそば、千葉の東京ディズニーランドの場所、埼玉の海なし県
+- 神奈川の三浦半島、静岡の伊豆半島、愛媛の佐田岬半島の位置（シルエットでだけ確かめた）
 - 地名の読み（辞書ソフトとの照合だけ）

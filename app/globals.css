@@ -427,13 +427,20 @@ rt {
 
 .title-body {
   display: grid;
-  gap: 14px;
+  gap: 10px;
 }
 
 .title-body > .avatar {
-  width: min(44vw, 180px, 24dvh);
-  height: min(44vw, 180px, 24dvh);
+  width: min(40vw, 160px, 19dvh);
+  height: min(40vw, 160px, 19dvh);
   margin-inline: auto;
+}
+
+@media (max-height: 600px) {
+  .title-body > .avatar {
+    width: 72px;
+    height: 72px;
+  }
 }
 
 .title-screen .btn-quiet {
@@ -568,6 +575,46 @@ li:nth-child(3) .eyes {
 .field input:focus-visible {
   outline: 3px solid var(--sun);
   outline-offset: 0;
+}
+
+.grades {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.grades legend {
+  width: 100%;
+  margin-bottom: 8px;
+  font-size: 1.25rem;
+  font-weight: 900;
+}
+
+.grades label {
+  display: grid;
+  place-items: center;
+  height: 48px;
+  border: 3px solid transparent;
+  border-radius: 14px;
+  font-size: 1.25rem;
+  font-weight: 900;
+  background: var(--paper);
+  cursor: pointer;
+}
+
+.grades label:has(:checked) {
+  border-color: var(--ink);
+  background: var(--sun);
+}
+
+.grades label:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.title-tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
 }
 
 .field-error {
@@ -728,7 +775,7 @@ kbd {
      .panel の箱を外して、中身を .game の行として並べる */
   .game {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto minmax(168px, 1fr) auto auto;
+    grid-template-rows: auto auto minmax(148px, 1fr) auto auto;
     height: auto;
     min-height: 100dvh;
     background: var(--paper);

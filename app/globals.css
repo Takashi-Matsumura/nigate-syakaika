@@ -400,6 +400,66 @@ rt {
   letter-spacing: -0.03em;
 }
 
+/* 登場の動き(約2.6秒): 「ニガテ」が落ちてきて、「じゃない」が下から押し返し、キャラクターが喜ぶ。
+   トップ画面にもどるたびに、また始まる。ボタンは待たずに押せるよう、動かさない */
+@media (prefers-reduced-motion: no-preference) {
+  .title-screen[data-compact="false"] {
+    & h1 > span > span:nth-child(2) {
+      --i: 1;
+    }
+
+    & h1 > span > span:nth-child(3) {
+      --i: 2;
+    }
+
+    & h1 > span > span:nth-child(4) {
+      --i: 3;
+    }
+
+    & h1 > span:first-child > span {
+      animation:
+        title-drop 420ms var(--ease-in-out) calc(var(--i, 0) * 130ms) backwards,
+        title-nudge 420ms var(--ease-out) calc(1000ms + var(--i, 0) * 90ms);
+    }
+
+    & h1 > span:last-child > span {
+      animation: title-push 450ms var(--ease-out) calc(900ms + var(--i, 0) * 110ms) backwards;
+    }
+
+    & header p {
+      animation: fade-in 350ms var(--ease-out) 1450ms backwards;
+    }
+
+    & .title-body .avatar {
+      transform-origin: 50% 95%;
+      animation:
+        fade-in 350ms var(--ease-out) backwards,
+        cheer 900ms var(--ease-in-out) calc(1650ms + var(--i, 0) * 70ms);
+    }
+
+    & .cast .avatar:nth-child(2) {
+      --i: 1;
+    }
+
+    & .cast .avatar:nth-child(3) {
+      --i: 2;
+    }
+
+    & .cast .avatar:nth-child(4) {
+      --i: 3;
+    }
+
+    & .cast .avatar:nth-child(5) {
+      --i: 4;
+    }
+
+    /* タイトルを見上げ、最後にボタンを見る。終わったら、目はまたマウスや指を追う */
+    & .title-body .pupil {
+      animation: watch-title 2600ms var(--ease-in-out);
+    }
+  }
+}
+
 /* 背の低いスマホでも、フッターまで一画面に収める */
 @media (max-height: 700px) {
   .title-screen {
@@ -411,12 +471,16 @@ rt {
   }
 }
 
-.title-screen h1 span {
+.title-screen h1 > span {
   display: block;
   white-space: nowrap;
 }
 
-.title-screen h1 span + span {
+.title-screen h1 > span > span {
+  display: inline-block;
+}
+
+.title-screen h1 > span + span {
   color: var(--paper);
   -webkit-text-stroke: 0.12em var(--ink);
   paint-order: stroke fill;
@@ -431,7 +495,7 @@ rt {
   font-size: min(11vw, 3rem);
 }
 
-.title-screen[data-compact="true"] h1 span {
+.title-screen[data-compact="true"] h1 > span {
   display: inline-block;
 }
 
@@ -794,6 +858,50 @@ kbd {
   from {
     opacity: 0;
     transform: translateY(40%) scale(0.6);
+  }
+}
+
+@keyframes title-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-70%) rotate(-8deg);
+  }
+}
+
+@keyframes title-push {
+  from {
+    opacity: 0;
+    transform: translateY(60%) scale(0.6);
+  }
+}
+
+@keyframes title-nudge {
+  35% {
+    transform: translateY(-12%) rotate(4deg);
+  }
+}
+
+@keyframes cheer {
+  12%,
+  56% {
+    transform: scale(1.06, 0.92);
+  }
+  32% {
+    transform: translateY(-16%) rotate(-5deg);
+  }
+  76% {
+    transform: translateY(-9%) rotate(5deg);
+  }
+}
+
+@keyframes watch-title {
+  8%,
+  60% {
+    transform: translateY(-3px);
+  }
+  72%,
+  92% {
+    transform: translateY(3px);
   }
 }
 

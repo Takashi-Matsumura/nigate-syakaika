@@ -32,6 +32,8 @@ type Step =
   | { kind: "unlock" }
   | { kind: "delete" };
 
+const TITLE = ["ニガテ", "じゃない"];
+
 const NOT_SAVED = "このブラウザには{保存|ほぞん}できないよ。おうちの{人|ひと}に{聞|き}いてね";
 
 export function TitleScreen({ profile, onSave, onPlay, onDelete }: Props) {
@@ -47,9 +49,15 @@ export function TitleScreen({ profile, onSave, onPlay, onDelete }: Props) {
   return (
     <main className="title-screen" data-compact={step.kind !== "home"}>
       <header>
-        <h1>
-          <span>ニガテ</span>
-          <span>じゃない</span>
+        {/* 1文字ずつ動かすために分ける。読み上げでは、ひと続きのタイトルにする */}
+        <h1 aria-label={TITLE.join("")}>
+          {TITLE.map((line) => (
+            <span key={line} aria-hidden="true">
+              {[...line].map((char, i) => (
+                <span key={i}>{char}</span>
+              ))}
+            </span>
+          ))}
         </h1>
         <p>
           <Furigana text="{社会科|しゃかいか}の{巻|まき}　{都道府県|とどうふけん}シルエット" />

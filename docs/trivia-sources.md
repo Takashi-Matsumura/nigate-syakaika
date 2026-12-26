@@ -1,7 +1,18 @@
 # 豆知識とヒントの出典
 
-`app/data/prefectures.ts` の豆知識とヒントの「有名な物」を資料と照合した記録です（2026年12月27日）。
+`app/data/prefectures.ts` の豆知識とヒントの「有名な物」を資料と照合した記録です。
 資料の多くは、本文ではなくウェブ検索の結果に出た内容で確かめています。「直接」は、そのページや PDF 自体を読んだものです。
+
+## 確認した日
+
+| 日 | 確認したこと | 結果 |
+|---|---|---|
+| 2026年12月27日 | 豆知識 | 兵庫・岩手・愛知の文を直した |
+| 2026年12月27日 | ヒントの「有名な物」 | 間違いは見つからなかった |
+| 2026年12月27日 | 地名などの読み | 新潟のヒントの「佐渡島の金山」を「さど」に直した |
+| 2026年12月27日 | 残っていた項目 | 間違いは見つからなかった |
+
+順位や生産量は年によって変わるので、年に1回ほど見直す。見直したら、この表に行を足す。
 
 ## 公的機関の資料で確かめたもの
 
@@ -62,7 +73,10 @@
 | 京都 | 北は日本海に面する | [京都府](https://www.pref.kyoto.jp/kaigan/) |
 | 秋田・石川 | 男鹿半島、能登半島 | [国土交通省（男鹿）](https://www.mlit.go.jp/kokudoseisaku/chisei/kokudoseisaku_chisei_tk_000116.html)、[（能登）](https://www.mlit.go.jp/kokudoseisaku/chisei/kokudoseisaku_chisei_tk_000118.html) |
 | 高知 | 東西に細長い扇の形（「つばさを広げたような形」はこのアプリの言い方） | [高知地方気象台](https://www.jma-net.go.jp/kochi/shosai/chisei_kishou.html) |
-| 埼玉 | 海に面していない8県の1つ | [マイナビニュース](https://news.mynavi.jp/article/20240216-2862088/) |
+| 埼玉 | 海に面していない8県の1つ | [岐阜県](https://www.pref.gifu.lg.jp/uploaded/attachment/122180.pdf) |
+| 神奈川 | 三浦半島は県の南東部 | [神奈川県](https://www.pref.kanagawa.jp/documents/119465/miura.pdf) |
+| 静岡 | 伊豆半島は県の東部 | [静岡県](https://www.pref.shizuoka.jp/machizukuri/kowan/1040846/1025741.html) |
+| 愛媛 | 佐田岬半島は四国の西の端で、九州まで約14km | [伊方町](https://www.town.ikata.ehime.jp/site/prof/) |
 
 青森・岩手・秋田・山形・群馬・千葉・神奈川・石川・静岡・愛知・兵庫・愛媛・高知の形の説明は、クイズのシルエットを見て、文と合っていることも確かめた。
 
@@ -113,6 +127,16 @@
 | 大分 | 別府温泉、干ししいたけ | [別府市](https://www.city.beppu.oita.jp/sangyou/onsen/detail4.html)、[農林水産省](https://www.maff.go.jp/j/kanbo/tiho/15sonota/todouhuken_gaiyou2025-44.pdf) |
 | 宮崎 | マンゴー | [農林水産省](https://www.maff.go.jp/j/kanbo/tiho/15sonota/todouhuken_gaiyou2025-45.pdf) |
 | 沖縄 | シーサー、さとうきび | [沖縄県](https://www.pref.okinawa.jp/kyoiku/kodomo/1002657/1002666/1002667.html)、[農林水産省](https://www.maff.go.jp/j/kanbo/tiho/15sonota/2026PDF/todouhuken_gaiyou2026-47.pdf) |
+| 北海道 | 牛乳（生乳の生産量は全国の5割以上で1位） | [農林水産省](https://www.maff.go.jp/j/kanbo/tiho/todouhuken_gaiyou2024-01-1.pdf) |
+| 岩手 | わんこそば | [盛岡市](https://www.city.morioka.iwate.jp/kanko_sports_bunka/kanko_miryoku/gourmet/1033296.html) |
+| 秋田 | なまはげ | [文化庁](https://kunishitei.bunka.go.jp/bsys/maindetails/302/17) |
+| 山形 | 花がさ祭り | [山形県](https://www.pref.yamagata.jp/020026/kensei/shoukai/yamagatamonogatari/matsuri/hanagasa.html) |
+| 千葉 | 東京ディズニーランド（浦安市） | [浦安市](https://www.city.urayasu.lg.jp/shisei/profile/profile/1000013.html) |
+| 東京 | 日本の首都（首都を定めた法律はないが、一般に首都とされている） | [参議院法制局](https://houseikyoku.sangiin.go.jp/column/column081.htm) |
+| 神奈川 | 箱根 | [環境省](https://www.env.go.jp/nature/nationalparks/list/fuji-hakone-izu/) |
+| 山梨・静岡 | 富士山（山梨が北側、静岡が南側） | [環境省](https://www.env.go.jp/nature/isan/fujisan/recommendation.html)、[山梨県](https://www.pref.yamanashi.jp/miryoku/fujisan/heritage.html) |
+| 長野 | 高い山々 | [長野県](https://www.pref.nagano.lg.jp/tokei/tyousa/documents/1sosetsu_1.pdf) |
+| 兵庫 | 神戸の港、淡路島 | [国土交通省](https://www.pa.kkr.mlit.go.jp/public/port/guide-map/hyogo/content-c76f3438ae40aba7317d6760.html)、[兵庫県](https://web.pref.hyogo.lg.jp/ac02/ab_hyogo.html) |
 
 この表にない言葉（白川郷、東大寺の大仏、出雲大社、オリーブ、金ぱく、めがね、桜島、阿蘇山など）は、上の豆知識の表の資料で確かめた。
 
@@ -130,6 +154,4 @@
 
 ## まだ確かめていないもの
 
-- 個別に調べていないもの：北海道の牛乳、秋田のなまはげと山形の花がさ祭りの公的な資料、東京が首都であること、神奈川の箱根、山梨・静岡の富士山、長野の高い山々、兵庫の神戸の港と淡路島
-- 公的な資料では確かめられていないもの：岩手のわんこそば、千葉の東京ディズニーランドの場所、埼玉の海なし県
-- 神奈川の三浦半島、静岡の伊豆半島、愛媛の佐田岬半島の位置（シルエットでだけ確かめた）
+一覧にしていた項目は、2026年12月27日にすべて確かめた。文章を足したり変えたりして、まだ確かめていないものがあれば、ここに書く。

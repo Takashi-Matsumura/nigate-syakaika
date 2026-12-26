@@ -10,6 +10,9 @@
 !.yarn/releases
 !.yarn/versions
 
+# players and progress (SQLite)
+/data/
+
 # testing
 /coverage
 

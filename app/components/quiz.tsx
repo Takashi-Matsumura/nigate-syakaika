@@ -4,12 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { PREFECTURES, REGIONS, TOTAL, hintsFor, nameWithKana } from "../data/prefectures";
 import {
   EMPTY_PROGRESS,
+  type Progress,
   type Retry,
-  loadProgress,
   pickNext,
-  saveProgress,
 } from "../lib/progress";
-import type { Player } from "../lib/players";
 import { Avatar } from "./avatar";
 import { Furigana } from "./furigana";
 import { JapanStage } from "./japan-stage";
@@ -45,8 +43,15 @@ function streakMessage(streak: number) {
   return "やったね！";
 }
 
-export function Quiz({ player, onExit }: { player: Player; onExit: () => void }) {
-  const [progress, setProgress] = useState(() => loadProgress(player.id));
+type QuizProps = {
+  player: { name: string; avatar: number };
+  initialProgress: Progress;
+  onSave: (progress: Progress) => void;
+  onExit: () => void;
+};
+
+export function Quiz({ player, initialProgress, onSave, onExit }: QuizProps) {
+  const [progress, setProgress] = useState(initialProgress);
   const [retries, setRetries] = useState<Retry[]>([]);
   const [turn, setTurn] = useState(0);
   const [currentId, setCurrentId] = useState(() => pickNext(progress.collected, [], 0, null));
@@ -62,9 +67,9 @@ export function Quiz({ player, onExit }: { player: Player; onExit: () => void })
   const complete = collected.length === TOTAL;
   const answered = phase === "known" || phase === "unknown";
 
-  const update = (next: typeof progress) => {
+  const update = (next: Progress) => {
     setProgress(next);
-    saveProgress(player.id, next);
+    onSave(next);
   };
 
   const showHint = () => setHintCount((n) => Math.min(n + 1, hints.length));

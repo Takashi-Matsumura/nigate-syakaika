@@ -56,19 +56,21 @@ http://localhost:3000 を開きます。フォントを取得するため、開�
 ### 公開する
 
 `npm run build` で、`out` フォルダにファイルを書き出します。サーバの処理はないので、ファイルを置ける場所ならどこでも公開できます。
-Cloudflare 用の設定は `wrangler.jsonc` にあります。
+Cloudflare 用の設定は `wrangler.jsonc` にあります。自分で公開するときは、`routes` のドメインを自分のものに変えてください。
 
 ```bash
 npm run preview           # 手元で本番と同じ形を確かめる
 npx wrangler login        # 初めてのとき
-npm run deploy            # Cloudflare に公開する
+npm run deploy            # 書き出して、Cloudflare に公開する
 ```
 
+### ファイルの場所
 
 | 場所 | 内容 |
 |---|---|
 | `app/components/` | タイトル画面、クイズ、地図 |
 | `app/data/prefectures.ts` | 県名、ヒント、豆知識 |
+| `app/data/characters.ts` | アカウントのキャラクター |
 | `app/data/map.json` | 地図とシルエットの形（生成したファイル） |
 | `app/lib/profile.ts` | 登録した内容とパスキーの保存 |
 | `app/lib/progress.ts` | 進み具合の保存、出題順 |

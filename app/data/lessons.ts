@@ -1,0 +1,94 @@
+import { LANDFORMS, LANDFORM_KINDS } from "./landforms.ts";
+import { PREFECTURES, REGIONS, hintsFor } from "./prefectures.ts";
+
+/** どの教材でも同じ形の問題にして、同じクイズの画面で出す */
+export type Question = {
+  id: number;
+  name: string;
+  kana: string;
+  /** 1 から順に出題する */
+  level: 1 | 2 | 3;
+  group: string;
+  ask: string;
+  /** 声に出して答えてね、の下に出す補足 */
+  lead?: string;
+  /** 答えの下に小さく出す */
+  note: string;
+  hints: { label: string; text: string }[];
+  trivia: string;
+};
+
+/** 問題のまとまり。「私の地図」で、まとまりごとに色と数を出す */
+export type Group = { id: string; name: string; color: string };
+
+export type LessonId = "prefectures" | "landforms";
+
+export type Lesson = {
+  /** 記録の保存先の名前にもなるので、あとから変えない */
+  id: LessonId;
+  title: string;
+  about: string;
+  /** 全部見つけたときに「◯◯ 全部達成！」と出す */
+  everything: string;
+  groups: Group[];
+  questions: Question[];
+  /** まとまりごとに練習できるか */
+  practice: boolean;
+};
+
+const OFFICE_KANA: Record<string, string> = {
+  都: "とちょう",
+  道: "どうちょう",
+  府: "ふちょう",
+  県: "けんちょう",
+};
+
+const prefectures: Lesson = {
+  id: "prefectures",
+  title: "{都道府県|とどうふけん}シルエット",
+  about: "{形|かたち}を{見|み}て、{都道府県|とどうふけん}を{当|あ}てよう",
+  everything: "47{都道府県|とどうふけん}",
+  practice: false,
+  groups: REGIONS.map(({ id, name }) => ({ id, name, color: `var(--region-${id})` })),
+  questions: PREFECTURES.map((pref) => ({
+    id: pref.id,
+    name: pref.name,
+    kana: pref.kana,
+    level: pref.level,
+    group: pref.region,
+    ask: "この{形|かたち}、どこだ？",
+    note: `{${pref.name.at(-1)}庁|${OFFICE_KANA[pref.name.at(-1)!]}}のある{所|ところ}：${pref.capital}`,
+    hints: hintsFor(pref),
+    trivia: pref.trivia,
+  })),
+};
+
+const landforms: Lesson = {
+  id: "landforms",
+  title: "{山|やま}・{川|かわ}・{平野|へいや}",
+  about: "{地図|ちず}の{赤|あか}い{所|ところ}の{名前|なまえ}を{当|あ}てよう",
+  everything: "{山|やま}・{川|かわ}・{平野|へいや}",
+  practice: true,
+  groups: LANDFORM_KINDS.map(({ id, name }) => ({ id, name, color: `var(--kind-${id})` })),
+  questions: LANDFORMS.map((form) => ({
+    id: form.id,
+    name: form.name,
+    kana: form.kana,
+    level: form.level,
+    group: form.kind,
+    ask: LANDFORM_KINDS.find((kind) => kind.id === form.kind)!.ask,
+    // 範囲を決めた公的なデータがないため、形はおおよそのもの
+    lead: form.kind === "river" ? undefined : "{赤|あか}い{所|ところ}は、およその{場所|ばしょ}だよ。",
+    note: form.where ?? form.place,
+    hints: [
+      { label: "{場所|ばしょ}", text: form.place },
+      { label: "とくちょう", text: form.feature },
+      { label: "{最初|さいしょ}の{文字|もじ}", text: `「${form.kana[0]}」から{始|はじ}まる` },
+    ],
+    trivia: form.trivia,
+  })),
+};
+
+export const LESSONS: Record<LessonId, Lesson> = { prefectures, landforms };
+
+export const nameWithKana = ({ name, kana }: { name: string; kana: string }) => `{!${name}|${kana}}`;

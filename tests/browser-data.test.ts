@@ -39,8 +39,10 @@ test("登録と記録は、保存して読み出し、消せる", async () => {
   assert.equal(loadProfile(), null);
   assert.equal(saveProfile(profile), true);
   assert.deepEqual(loadProfile(), profile);
-  assert.equal(saveProgress({ collected: [25, 47], bestStreak: 2 }), true);
-  assert.deepEqual(loadProgress(), { collected: [25, 47], bestStreak: 2 });
+  assert.equal(saveProgress("prefectures", { collected: [25, 47], bestStreak: 2 }), true);
+  assert.equal(saveProgress("landforms", { collected: [104], bestStreak: 1 }), true);
+  assert.deepEqual(loadProgress("prefectures"), { collected: [25, 47], bestStreak: 2 });
+  assert.deepEqual(loadProgress("landforms"), { collected: [104], bestStreak: 1 });
   deleteProfile();
   deleteProgress();
   assert.equal(data.size, 0);
@@ -52,7 +54,7 @@ test("こわれた値は使わない", () => {
     assert.equal(loadProfile(), null);
   }
   data.set("nigate-janai:prefectures", '{"collected":[25,99,"1",25],"bestStreak":-1}');
-  assert.deepEqual(loadProgress(), { collected: [25], bestStreak: 0 });
+  assert.deepEqual(loadProgress("prefectures"), { collected: [25], bestStreak: 0 });
 });
 
 test("アイコンが都道府県だったころの登録も、消さずに使う", () => {
@@ -67,5 +69,5 @@ test("アイコンが都道府県だったころの登録も、消さずに使�
 
 test("保存できないときは false を返す", () => {
   full = true;
-  assert.equal(saveProgress({ collected: [1], bestStreak: 1 }), false);
+  assert.equal(saveProgress("landforms", { collected: [1], bestStreak: 1 }), false);
 });

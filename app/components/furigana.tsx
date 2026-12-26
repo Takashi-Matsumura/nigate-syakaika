@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
 import { canRead } from "../lib/kanji";
 
-/** 遊んでいる人の学年。0 のあいだは、すべての漢字にふりがなをつける */
+/** 学ぶ人の学年。0 のあいだは、すべての漢字にふりがなをつける */
 export const GradeContext = createContext(0);
 
 /**

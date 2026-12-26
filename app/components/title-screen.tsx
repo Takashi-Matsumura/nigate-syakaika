@@ -1,6 +1,6 @@
 import { type FormEvent, type ReactNode, useState } from "react";
 import { CHARACTERS, type CharacterId } from "../data/characters";
-import { TOTAL } from "../data/prefectures";
+import { LESSONS } from "../data/lessons";
 import {
   GRADES,
   MAX_NAME_LENGTH,
@@ -34,6 +34,12 @@ type Step =
 
 const TITLE = ["ニガテ", "じゃない"];
 
+const lessons = Object.values(LESSONS);
+const TOTAL = lessons.reduce((sum, { questions }) => sum + questions.length, 0);
+
+/** すべての教材で見つけた数 */
+const countFound = () => lessons.reduce((sum, { id }) => sum + loadProgress(id).collected.length, 0);
+
 const NOT_SAVED = "このブラウザには{保存|ほぞん}できないよ。おうちの{人|ひと}に{聞|き}いてね";
 
 export function TitleScreen({ profile, onSave, onPlay, onDelete }: Props) {
@@ -60,7 +66,7 @@ export function TitleScreen({ profile, onSave, onPlay, onDelete }: Props) {
           ))}
         </h1>
         <p>
-          <Furigana text="{社会科|しゃかいか}の{巻|まき}　{都道府県|とどうふけん}シルエット" />
+          <Furigana text="{社会科|しゃかいか}の{巻|まき}　{日本|にほん}の{地理|ちり}" />
         </p>
       </header>
 
@@ -89,7 +95,7 @@ export function TitleScreen({ profile, onSave, onPlay, onDelete }: Props) {
             <Avatar id={profile.avatar} follow />
             <h2>{profile.name}</h2>
             <p>
-              {loadProgress().collected.length} / {TOTAL} <Furigana text="{見|み}つけた" />
+              {countFound()} / {TOTAL} <Furigana text="{見|み}つけた" />
             </p>
             <button type="button" className="btn btn-main" onClick={() => setStep({ kind: "login" })}>
               <Furigana text="{始|はじ}める" />

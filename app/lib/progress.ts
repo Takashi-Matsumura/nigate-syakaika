@@ -1,22 +1,23 @@
-import { PREFECTURES, TOTAL } from "../data/prefectures.ts";
+import { LESSONS, type LessonId, type Question } from "../data/lessons.ts";
 
 export type Progress = {
-  /** 「分かった」になった都道府県コード */
+  /** 「分かった」になった問題の id */
   collected: number[];
   bestStreak: number;
 };
 
 export const EMPTY_PROGRESS: Progress = { collected: [], bestStreak: 0 };
 
-const KEY = "nigate-janai:prefectures";
+/** 記録は教材ごとに分ける */
+const keyOf = (lesson: LessonId) => `nigate-janai:${lesson}`;
 
 /** 保存されていた値を、正しい進み具合だけにする */
-function cleanProgress(value: unknown): Progress {
+function cleanProgress(lesson: LessonId, value: unknown): Progress {
   if (typeof value !== "object" || value === null) return EMPTY_PROGRESS;
   const { collected, bestStreak } = value as Record<string, unknown>;
   return {
     collected: Array.isArray(collected)
-      ? PREFECTURES.map((p) => p.id).filter((id) => collected.includes(id))
+      ? LESSONS[lesson].questions.map((q) => q.id).filter((id) => collected.includes(id))
       : [],
     bestStreak:
       typeof bestStreak === "number" && Number.isSafeInteger(bestStreak) && bestStreak > 0
@@ -25,36 +26,38 @@ function cleanProgress(value: unknown): Progress {
   };
 }
 
-export function loadProgress(): Progress {
+export function loadProgress(lesson: LessonId): Progress {
   try {
-    return cleanProgress(JSON.parse(localStorage.getItem(KEY) ?? "null"));
+    return cleanProgress(lesson, JSON.parse(localStorage.getItem(keyOf(lesson)) ?? "null"));
   } catch {
     return EMPTY_PROGRESS;
   }
 }
 
 /** 保存できなければ false */
-export function saveProgress(progress: Progress): boolean {
+export function saveProgress(lesson: LessonId, progress: Progress): boolean {
   try {
-    localStorage.setItem(KEY, JSON.stringify(progress));
+    localStorage.setItem(keyOf(lesson), JSON.stringify(progress));
     return true;
   } catch {
     return false;
   }
 }
 
+/** すべての教材の記録を消す */
 export function deleteProgress() {
   try {
-    localStorage.removeItem(KEY);
+    for (const { id } of Object.values(LESSONS)) localStorage.removeItem(keyOf(id));
   } catch {}
 }
 
-/** 「まだ」だった県を、少し間をあけてもう一度出すための予約 */
+/** 「まだ」だった問題を、少し間をあけてもう一度出すための予約 */
 export type Retry = { id: number; dueTurn: number };
 
 const sample = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)];
 
 export function pickNext(
+  questions: Question[],
   collected: number[],
   retries: Retry[],
   turn: number,
@@ -63,19 +66,19 @@ export function pickNext(
   const due = retries.find((r) => r.dueTurn <= turn && r.id !== current);
   if (due) return due.id;
 
-  const fresh = PREFECTURES.filter(
-    (p) => p.id !== current && !collected.includes(p.id) && !retries.some((r) => r.id === p.id),
+  const fresh = questions.filter(
+    (q) => q.id !== current && !collected.includes(q.id) && !retries.some((r) => r.id === q.id),
   );
   if (fresh.length > 0) {
-    const easiest = Math.min(...fresh.map((p) => p.level));
-    return sample(fresh.filter((p) => p.level === easiest)).id;
+    const easiest = Math.min(...fresh.map((q) => q.level));
+    return sample(fresh.filter((q) => q.level === easiest)).id;
   }
 
   const waiting = retries.find((r) => r.id !== current);
   if (waiting) return waiting.id;
 
-  // 残り1県を「まだ」にした直後は、その県をもう一度
-  if (collected.length < TOTAL && current !== null && !collected.includes(current)) return current;
+  // 残り1問を「まだ」にした直後は、その問題をもう一度
+  if (current !== null && !collected.includes(current)) return current;
 
-  return sample(PREFECTURES.filter((p) => p.id !== current)).id;
+  return sample(questions.filter((q) => q.id !== current)).id;
 }

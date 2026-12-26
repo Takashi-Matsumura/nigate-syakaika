@@ -1,26 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { PREFECTURES, REGIONS, TOTAL, hintsFor, nameWithKana } from "../data/prefectures";
+import { type Lesson, nameWithKana } from "../data/lessons";
 import {
-  EMPTY_PROGRESS,
   type Progress,
   type Retry,
   pickNext,
 } from "../lib/progress";
 import type { CharacterId } from "../data/characters";
 import { Avatar } from "./avatar";
-import { Furigana } from "./furigana";
+import { Furigana, plainText } from "./furigana";
 import { JapanStage } from "./japan-stage";
+import { LandformStage } from "./landform-stage";
 
-const ALL_DONE = "47{都道府県|とどうふけん} {全部|ぜんぶ}{達成|たっせい}！";
-
-const OFFICE_KANA: Record<string, string> = {
-  都: "とちょう",
-  道: "どうちょう",
-  府: "ふちょう",
-  県: "けんちょう",
-};
+const STAGES = { prefectures: JapanStage, landforms: LandformStage };
 
 type Phase = "asking" | "revealed" | "known" | "unknown";
 
@@ -45,27 +38,38 @@ function streakMessage(streak: number) {
 }
 
 type QuizProps = {
+  lesson: Lesson;
+  /** このまとまりだけを練習する。null なら全部 */
+  group: string | null;
   player: { name: string; avatar: CharacterId };
   initialProgress: Progress;
   onSave: (progress: Progress) => void;
   onExit: () => void;
 };
 
-export function Quiz({ player, initialProgress, onSave, onExit }: QuizProps) {
+export function Quiz({ lesson, group, player, initialProgress, onSave, onExit }: QuizProps) {
+  const groups = lesson.groups.filter((g) => !group || g.id === group);
+  const questions = lesson.questions.filter((q) => !group || q.group === group);
+  const total = questions.length;
+  const allDone = `${group ? groups[0].name : lesson.everything} {全部|ぜんぶ}{達成|たっせい}！`;
+  const Stage = STAGES[lesson.id];
+
   const [progress, setProgress] = useState(initialProgress);
   const [retries, setRetries] = useState<Retry[]>([]);
   const [turn, setTurn] = useState(0);
-  const [currentId, setCurrentId] = useState(() => pickNext(progress.collected, [], 0, null));
+  const [currentId, setCurrentId] = useState(() => pickNext(questions, progress.collected, [], 0, null));
   const [phase, setPhase] = useState<Phase>("asking");
   const [hintCount, setHintCount] = useState(0);
   const [streak, setStreak] = useState(0);
   const [mapOpen, setMapOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
 
-  const pref = PREFECTURES.find((p) => p.id === currentId)!;
-  const hints = hintsFor(pref);
+  const question = questions.find((q) => q.id === currentId)!;
+  const { hints } = question;
   const { collected, bestStreak } = progress;
-  const complete = collected.length === TOTAL;
+  /** 練習しているまとまりの中で、見つけたもの */
+  const found = questions.map((q) => q.id).filter((id) => collected.includes(id));
+  const complete = found.length === total;
   const answered = phase === "known" || phase === "unknown";
 
   const update = (next: Progress) => {
@@ -95,19 +99,20 @@ export function Quiz({ player, initialProgress, onSave, onExit }: QuizProps) {
   };
 
   const goNext = () => {
-    setCurrentId(pickNext(collected, retries, turn + 1, currentId));
+    setCurrentId(pickNext(questions, collected, retries, turn + 1, currentId));
     setTurn(turn + 1);
     setHintCount(0);
     setPhase("asking");
   };
 
   const reset = () => {
-    // 最高連続の記録は、がんばったしるしとして残す
-    update({ ...EMPTY_PROGRESS, bestStreak });
+    // 最高連続の記録は、がんばったしるしとして残す。練習していないまとまりも、そのまま残す
+    const others = collected.filter((id) => !questions.some((q) => q.id === id));
+    update({ collected: others, bestStreak });
     setRetries([]);
     setStreak(0);
     setTurn(turn + 1);
-    setCurrentId(pickNext([], [], 0, currentId));
+    setCurrentId(pickNext(questions, [], [], 0, currentId));
     setHintCount(0);
     setPhase("asking");
     setConfirmReset(false);
@@ -157,28 +162,27 @@ export function Quiz({ player, initialProgress, onSave, onExit }: QuizProps) {
   return (
     <main className="game" data-map={mapOpen}>
       <section className="stage" aria-label="もんだい">
-        <JapanStage
-          question={mapOpen ? null : pref}
+        <Stage
+          lesson={lesson}
+          question={mapOpen ? null : question}
           questionKey={turn}
           revealed={phase !== "asking"}
           celebrate={phase === "known" ? streak : 0}
-          collected={collected}
+          collected={found}
         />
         <div aria-live="polite">
           {!mapOpen && phase !== "asking" && (
             <div className="answer" key={turn}>
-              <p className="answer-kana">{pref.kana}</p>
-              <p className="answer-name" aria-label={pref.name}>
-                {[...pref.name].map((char, i) => (
+              <p className="answer-kana">{question.kana}</p>
+              <p className="answer-name" aria-label={question.name}>
+                {[...question.name].map((char, i) => (
                   <span key={i} aria-hidden="true" style={{ animationDelay: `${900 + i * 130}ms` }}>
                     {char}
                   </span>
                 ))}
               </p>
               <p className="answer-capital">
-                <Furigana
-                  text={`{${pref.name.at(-1)}庁|${OFFICE_KANA[pref.name.at(-1)!]}}のある{所|ところ}：${pref.capital}`}
-                />
+                <Furigana text={question.note} />
               </p>
             </div>
           )}
@@ -187,12 +191,14 @@ export function Quiz({ player, initialProgress, onSave, onExit }: QuizProps) {
 
       <aside className="panel">
         <header className="panel-head">
-          <h1 className="sr-only">ニガテじゃない 都道府県シルエット</h1>
-          <button type="button" className="btn btn-quiet player-chip" onClick={onExit} aria-label={`${player.name}。タイトルにもどる`}>
+          <h1 className="sr-only">ニガテじゃない {plainText(lesson.title)}</h1>
+          <button type="button" className="btn btn-quiet player-chip" onClick={onExit} aria-label={`${player.name}。教材を選ぶ画面にもどる`}>
             <Avatar id={player.avatar} />
             <span>
               {player.name}
-              <small>タイトルへ</small>
+              <small>
+                <Furigana text="ほかの{問題|もんだい}へ" />
+              </small>
             </span>
           </button>
           <button type="button" className="btn btn-quiet" onClick={mapOpen ? closeMap : () => setMapOpen(true)}>
@@ -202,9 +208,9 @@ export function Quiz({ player, initialProgress, onSave, onExit }: QuizProps) {
 
         <div className="score">
           <p>
-            <strong>{collected.length}</strong> / {TOTAL} <Furigana text="{見|み}つけた" />
+            <strong>{found.length}</strong> / {total} <Furigana text="{見|み}つけた" />
           </p>
-          <progress max={TOTAL} value={collected.length} aria-label="見つけた都道府県" />
+          <progress max={total} value={found.length} aria-label="見つけた数" />
           <p className="streak" data-tier={streak >= 10 ? 3 : streak >= 5 ? 2 : streak >= 2 ? 1 : 0} key={streak}>
             <Furigana
               text={
@@ -225,7 +231,7 @@ export function Quiz({ player, initialProgress, onSave, onExit }: QuizProps) {
             </h2>
             <p>
               <Furigana
-                text={`{地図|ちず}の{色|いろ}が{全部|ぜんぶ}{消|き}えて、{最初|さいしょ}から{遊|あそ}べるよ。「{最高|さいこう} ${bestStreak}{連続|れんぞく}」の{記録|きろく}は{残|のこ}るよ。`}
+                text={`${group ? groups[0].name : "{地図|ちず}"}の{色|いろ}が{全部|ぜんぶ}{消|き}えて、{最初|さいしょ}からちょうせんできるよ。「{最高|さいこう} ${bestStreak}{連続|れんぞく}」の{記録|きろく}は{残|のこ}るよ。`}
               />
             </p>
             <div className="actions">
@@ -239,16 +245,16 @@ export function Quiz({ player, initialProgress, onSave, onExit }: QuizProps) {
           </div>
         ) : mapOpen ? (
           <div className="panel-body" key="map">
-            <h2><Furigana text={complete ? ALL_DONE : "{私|わたし}の{地図|ちず}"} /></h2>
+            <h2><Furigana text={complete ? allDone : "{私|わたし}の{地図|ちず}"} /></h2>
             <ul className="regions">
-              {REGIONS.map((region) => {
-                const all = PREFECTURES.filter((p) => p.region === region.id);
-                const done = all.filter((p) => collected.includes(p.id)).length;
+              {groups.map(({ id, name, color }) => {
+                const all = questions.filter((q) => q.group === id);
+                const done = all.filter((q) => collected.includes(q.id)).length;
                 return (
-                  <li key={region.id}>
-                    <i style={{ background: `var(--region-${region.id})` }} />
+                  <li key={id}>
+                    <i style={{ background: color }} />
                     <b>
-                      <Furigana text={region.name} />
+                      <Furigana text={name} />
                     </b>
                     <span>
                       {done} / {all.length}
@@ -266,10 +272,10 @@ export function Quiz({ player, initialProgress, onSave, onExit }: QuizProps) {
         ) : phase === "asking" ? (
           <div className="panel-body" key="asking" data-pair="true">
             <h2>
-              <Furigana text="この{形|かたち}、どこだ？" />
+              <Furigana text={question.ask} />
             </h2>
             <p className="ask-lead" data-hinted={hintCount > 0}>
-              <Furigana text="{声|こえ}に{出|だ}して{答|こた}えてみよう。ヒントは{何回|なんかい}{見|み}てもOK！" />
+              <Furigana text={`{声|こえ}に{出|だ}して{答|こた}えてみよう。${question.lead ?? "ヒントは{何回|なんかい}{見|み}てもOK！"}`} />
             </p>
             <ol className="hints" aria-live="polite">
               {hints.slice(0, hintCount).map((hint) => (
@@ -317,17 +323,17 @@ export function Quiz({ player, initialProgress, onSave, onExit }: QuizProps) {
                   phase === "unknown"
                     ? "だいじょうぶ、また{出|で}るよ"
                     : complete
-                      ? ALL_DONE
+                      ? allDone
                       : streakMessage(streak)
                 }
               />
             </h2>
             <div className="trivia">
               <h3>
-                <Furigana text={`${nameWithKana(pref)}の{豆知識|まめちしき}`} />
+                <Furigana text={`${nameWithKana(question)}の{豆知識|まめちしき}`} />
               </h3>
               <p>
-                <Furigana text={pref.trivia} />
+                <Furigana text={question.trivia} />
               </p>
             </div>
             <div className="actions">

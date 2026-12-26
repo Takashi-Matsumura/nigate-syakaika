@@ -3,6 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { type Player, loadPlayers, savePlayers } from "../lib/players";
 import { adoptLegacyProgress, deleteProgress } from "../lib/progress";
+import { GradeContext } from "./furigana";
 import { Quiz } from "./quiz";
 import { TitleScreen } from "./title-screen";
 
@@ -23,11 +24,18 @@ function Main() {
     savePlayers(next);
   };
 
-  const create = (name: string, avatar: number) => {
-    const player: Player = { id: Date.now().toString(36), name, avatar };
+  const create = (name: string, avatar: number, grade: number) => {
+    const player: Player = { id: Date.now().toString(36), name, avatar, grade };
     if (players.length === 0) adoptLegacyProgress(player.id);
     update([...players, player]);
     setCurrent(player);
+  };
+
+  /** 学年を記録して、そのまま遊びはじめる */
+  const setGrade = (player: Player, grade: number) => {
+    const next = { ...player, grade };
+    update(players.map((p) => (p.id === player.id ? next : p)));
+    setCurrent(next);
   };
 
   const remove = (player: Player) => {
@@ -36,8 +44,16 @@ function Main() {
   };
 
   return current ? (
-    <Quiz key={current.id} player={current} onExit={() => setCurrent(null)} />
+    <GradeContext value={current.grade ?? 0}>
+      <Quiz key={current.id} player={current} onExit={() => setCurrent(null)} />
+    </GradeContext>
   ) : (
-    <TitleScreen players={players} onPlay={setCurrent} onCreate={create} onDelete={remove} />
+    <TitleScreen
+      players={players}
+      onPlay={setCurrent}
+      onCreate={create}
+      onSetGrade={setGrade}
+      onDelete={remove}
+    />
   );
 }

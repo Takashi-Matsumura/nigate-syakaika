@@ -8,8 +8,10 @@ export type Progress = {
 
 export const EMPTY_PROGRESS: Progress = { collected: [], bestStreak: 0 };
 
-/** 外から来た値を、正しい進み具合だけにする */
-export function cleanProgress(value: unknown): Progress {
+const KEY = "nigate-janai:prefectures";
+
+/** 保存されていた値を、正しい進み具合だけにする */
+function cleanProgress(value: unknown): Progress {
   if (typeof value !== "object" || value === null) return EMPTY_PROGRESS;
   const { collected, bestStreak } = value as Record<string, unknown>;
   return {
@@ -21,6 +23,30 @@ export function cleanProgress(value: unknown): Progress {
         ? bestStreak
         : 0,
   };
+}
+
+export function loadProgress(): Progress {
+  try {
+    return cleanProgress(JSON.parse(localStorage.getItem(KEY) ?? "null"));
+  } catch {
+    return EMPTY_PROGRESS;
+  }
+}
+
+/** 保存できなければ false */
+export function saveProgress(progress: Progress): boolean {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(progress));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function deleteProgress() {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {}
 }
 
 /** 「まだ」だった県を、少し間をあけてもう一度出すための予約 */

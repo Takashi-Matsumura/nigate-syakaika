@@ -1,94 +1,51 @@
 import { type FormEvent, type ReactNode, useState } from "react";
+import { CHARACTERS, type CharacterId } from "../data/characters";
 import { TOTAL } from "../data/prefectures";
-import { type LocalPlayer, loadLocalProgress } from "../lib/local";
-import { AVATARS, GRADES, MAX_NAME_LENGTH, PASSKEY_PATTERN, type Player } from "../lib/players";
-import type { Failure } from "../lib/store";
+import {
+  GRADES,
+  MAX_NAME_LENGTH,
+  PASSKEY_PATTERN,
+  type Profile,
+  createPasskey,
+  matchesPasskey,
+} from "../lib/profile";
+import { loadProgress } from "../lib/progress";
 import { Avatar } from "./avatar";
 import { Furigana, GradeContext } from "./furigana";
 import { Footer } from "./quiz";
 
-export type NewPlayer = {
-  name: string;
-  avatar: number;
-  grade: number;
-  passkey: string;
-  /** ブラウザの中の記録から引きつぐとき */
-  local?: LocalPlayer;
-};
-
 type Props = {
-  players: Player[];
-  locals: LocalPlayer[];
-  /** うまくいけば null */
-  onCreate: (player: NewPlayer) => Promise<Failure | null>;
-  onLogin: (player: Player, passkey: string, grade?: number) => Promise<Failure | null>;
-  onDelete: (player: Player, passkey: string) => Promise<Failure | null>;
-  onDeleteLocal: (player: LocalPlayer) => void;
-  onRefresh: () => Promise<void>;
+  profile: Profile | null;
+  /** 保存できなければ false */
+  onSave: (profile: Profile) => boolean;
+  onPlay: () => void;
+  onDelete: () => void;
 };
 
-/** アイコンを押したときにすること */
-type Mode = "play" | "grade" | "delete";
+/** 登録中の内容。変えるときは、今の内容から始める */
+type Draft = { name: string; grade: number; avatar: CharacterId };
 
 type Step =
-  | { kind: "choose" }
-  /** ニックネームと学年。登録ずみの人には、学年だけを聞く */
-  | { kind: "profile"; avatar: number; player?: Player; local?: LocalPlayer }
-  | { kind: "setPasskey"; name: string; avatar: number; grade: number; local?: LocalPlayer }
-  | { kind: "login"; player: Player; grade?: number }
-  | { kind: "delete"; player: Player }
-  | { kind: "deleteLocal"; local: LocalPlayer };
+  | { kind: "home" }
+  | { kind: "profile" | "avatar" | "setPasskey"; draft: Draft }
+  | { kind: "login" }
+  | { kind: "unlock" }
+  | { kind: "delete" };
 
-const HEADINGS: Record<Mode, string> = {
-  play: "だれが{遊|あそ}ぶ？",
-  grade: "だれの{学年|がくねん}を{変|か}える？",
-  delete: "だれの{記録|きろく}を{消|け}す？",
-};
+const NOT_SAVED = "このブラウザには{保存|ほぞん}できないよ。おうちの{人|ひと}に{聞|き}いてね";
 
-function failureText(failure: Failure) {
-  switch (failure.reason) {
-    case "wrong":
-      return "パスキーがちがうよ。わすれたら、おうちの{人|ひと}に{言|い}ってね";
-    case "locked":
-      return `たくさんまちがえたので、あと${failure.minutes}{分|ふん}{待|ま}ってね`;
-    case "nameTaken":
-      return "{同|おな}じニックネームの{人|ひと}がいるよ";
-    case "avatarTaken":
-      return "このアイコンは、もう{使|つか}われているよ";
-    case "gone":
-      return "この{記録|きろく}は、もう{消|け}されているよ";
-    case "invalid":
-      return "{入力|にゅうりょく}をもう{一度|いちど}たしかめてね";
-  }
-}
+export function TitleScreen({ profile, onSave, onPlay, onDelete }: Props) {
+  const [step, setStep] = useState<Step>({ kind: "home" });
+  const home = () => setStep({ kind: "home" });
 
-export function TitleScreen(props: Props) {
-  const { players, locals, onCreate, onLogin, onDelete, onDeleteLocal, onRefresh } = props;
-  const [mode, setMode] = useState<Mode>("play");
-  const [step, setStep] = useState<Step>({ kind: "choose" });
-
-  const back = () => {
-    setStep({ kind: "choose" });
-    setMode("play");
-    // ほかの画面での登録や削除も見えるようにする
-    onRefresh().catch(() => {});
-  };
-
-  const choose = (avatar: number, player?: Player, local?: LocalPlayer) => {
-    if (local) {
-      if (mode === "delete") setStep({ kind: "deleteLocal", local });
-      else if (mode === "play" && local.grade) {
-        setStep({ kind: "setPasskey", name: local.name, avatar, grade: local.grade, local });
-      } else setStep({ kind: "profile", avatar, local });
-    } else if (!player) setStep({ kind: "profile", avatar });
-    else if (mode === "grade") setStep({ kind: "profile", avatar, player });
-    // パスキーがリセットされた直後は、消す前に決め直してもらう
-    else if (mode === "delete" && player.hasPasskey) setStep({ kind: "delete", player });
-    else setStep({ kind: "login", player });
-  };
+  /** 合っていれば null */
+  const check = async (digits: string) =>
+    profile && (await matchesPasskey(digits, profile.passkey))
+      ? null
+      : "パスキーがちがうよ。もう{一度|いちど}ためしてね";
 
   return (
-    <main className="title-screen" data-compact={step.kind !== "choose"}>
+    <main className="title-screen" data-compact={step.kind !== "home"}>
       <header>
         <h1>
           <span>ニガテ</span>
@@ -99,215 +56,210 @@ export function TitleScreen(props: Props) {
         </p>
       </header>
 
-      {step.kind === "choose" && (
+      {step.kind === "home" && !profile && (
         <section className="title-body">
-          <h2>
-            <Furigana text={HEADINGS[mode]} />
-          </h2>
-          <ul className="slots">
-            {AVATARS.map((avatar, i) => {
-              const player = players.find((p) => p.avatar === avatar);
-              const local = player ? undefined : locals.find((p) => p.avatar === avatar);
-              const known = player ?? local;
-              const count = player?.collected ?? (local && loadLocalProgress(local.id).collected.length);
-              return (
-                <li key={avatar}>
-                  <button
-                    type="button"
-                    className="slot"
-                    disabled={mode !== "play" && !known}
-                    onClick={() => choose(avatar, player, local)}
-                    aria-label={known ? undefined : `アイコン${i + 1}、初めての人`}
-                  >
-                    <Avatar id={avatar} shadow={!known} follow />
-                    <strong>{known ? known.name : <Furigana text="{初|はじ}めて" />}</strong>
-                    <small>
-                      {!known ? (
-                        <Furigana text="{選|えら}んでね" />
-                      ) : mode === "grade" && known.grade ? (
-                        <Furigana text={`${known.grade}{年生|ねんせい}`} />
-                      ) : (
-                        `${count} / ${TOTAL}`
-                      )}
-                    </small>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-          {mode !== "play" ? (
-            <button type="button" className="btn btn-quiet" onClick={() => setMode("play")}>
+          <div className="cast">
+            {CHARACTERS.map(({ id }) => (
+              <Avatar key={id} id={id} follow />
+            ))}
+          </div>
+          <button
+            type="button"
+            className="btn btn-main"
+            onClick={() =>
+              setStep({ kind: "profile", draft: { name: "", grade: 0, avatar: CHARACTERS[0].id } })
+            }
+          >
+            <Furigana text="{始|はじ}める" />
+          </button>
+        </section>
+      )}
+
+      {step.kind === "home" && profile && (
+        <GradeContext value={profile.grade}>
+          <section className="title-body">
+            <Avatar id={profile.avatar} follow />
+            <h2>{profile.name}</h2>
+            <p>
+              {loadProgress().collected.length} / {TOTAL} <Furigana text="{見|み}つけた" />
+            </p>
+            <button type="button" className="btn btn-main" onClick={() => setStep({ kind: "login" })}>
+              <Furigana text="{始|はじ}める" />
+            </button>
+            <button type="button" className="btn btn-quiet" onClick={() => setStep({ kind: "unlock" })}>
+              <Furigana text="{登録|とうろく}を{変|か}える" />
+            </button>
+          </section>
+        </GradeContext>
+      )}
+
+      {step.kind === "login" && profile && (
+        <PasskeyForm
+          avatar={profile.avatar}
+          grade={profile.grade}
+          title={profile.name}
+          note="4けたの{数字|すうじ}だよ。"
+          label="パスキーを{入|い}れてね"
+          submitLabel="{始|はじ}める"
+          onSubmit={async (digits) => {
+            const error = await check(digits);
+            if (!error) onPlay();
+            return error;
+          }}
+        >
+          <div className="title-tools">
+            <button type="button" className="btn btn-quiet" onClick={home}>
               もどる
             </button>
-          ) : (
-            players.length + locals.length > 0 && (
-              <div className="title-tools">
-                <button type="button" className="btn btn-quiet" onClick={() => setMode("grade")}>
-                  <Furigana text="{学年|がくねん}を{変|か}える" />
-                </button>
-                <button type="button" className="btn btn-quiet" onClick={() => setMode("delete")}>
-                  <Furigana text="{記録|きろく}を{消|け}す" />
-                </button>
-              </div>
-            )
-          )}
-        </section>
+            <button type="button" className="btn btn-quiet" onClick={() => setStep({ kind: "delete" })}>
+              わすれた
+            </button>
+          </div>
+        </PasskeyForm>
       )}
 
       {step.kind === "profile" && (
         <ProfileForm
-          avatar={step.avatar}
-          known={step.player ?? step.local}
-          takenNames={[...players, ...locals].map((p) => p.name)}
-          onSubmit={(name, grade) => {
-            const { avatar, player, local } = step;
-            if (player) setStep({ kind: "login", player, grade });
-            else setStep({ kind: "setPasskey", name, avatar, grade, local });
+          draft={step.draft}
+          onSubmit={(draft) => setStep({ kind: "avatar", draft })}
+          onCancel={home}
+        />
+      )}
+
+      {step.kind === "avatar" && (
+        <AvatarForm
+          draft={step.draft}
+          submitLabel={profile ? "これにする" : "{次|つぎ}へ"}
+          onSubmit={(draft) => {
+            if (!profile) setStep({ kind: "setPasskey", draft });
+            else if (onSave({ ...draft, passkey: profile.passkey })) home();
+            else return NOT_SAVED;
+            return null;
           }}
-          onCancel={back}
+          onBack={(draft) => setStep({ kind: "profile", draft })}
         />
       )}
 
       {step.kind === "setPasskey" && (
         <PasskeyForm
-          avatar={step.avatar}
-          grade={step.grade}
-          title={step.name}
+          visible
+          avatar={step.draft.avatar}
+          grade={step.draft.grade}
+          title={step.draft.name}
           label="パスキーを{決|き}めよう！"
           note="4けたの{数字|すうじ}だよ。わすれないように、おうちの{人|ひと}にも{伝|つた}えてね。"
           submitLabel="{始|はじ}める"
-          visible
-          onSubmit={(passkey) => {
-            const { name, avatar, grade, local } = step;
-            return onCreate({ name, avatar, grade, passkey, local });
+          onSubmit={async (digits) => {
+            const passkey = await createPasskey(digits);
+            if (!onSave({ ...step.draft, passkey })) return NOT_SAVED;
+            onPlay();
+            return null;
           }}
-          onCancel={back}
-        />
-      )}
-
-      {step.kind === "login" && (
-        <PasskeyForm
-          avatar={step.player.avatar}
-          grade={step.grade ?? step.player.grade}
-          title={step.player.name}
-          label={step.player.hasPasskey ? "パスキーを{入|い}れてね" : "{新|あたら}しいパスキーを{決|き}めよう！"}
-          note="4けたの{数字|すうじ}だよ。"
-          submitLabel="{始|はじ}める"
-          visible={!step.player.hasPasskey}
-          onSubmit={(passkey) => onLogin(step.player, passkey, step.grade)}
-          onCancel={back}
-        />
-      )}
-
-      {step.kind === "delete" && (
-        <PasskeyForm
-          avatar={step.player.avatar}
-          grade={step.player.grade}
-          title={
-            <>
-              {step.player.name}
-              <Furigana text="の{記録|きろく}を{消|け}す？" />
-            </>
-          }
-          label="パスキーを{入|い}れてね"
-          note="ぬった{地図|ちず}も{消|き}えて、もうもどせないよ。"
-          submitLabel="{消|け}す"
-          cancelLabel="やめておく"
-          onSubmit={async (passkey) => {
-            const failure = await onDelete(step.player, passkey);
-            if (!failure) back();
-            return failure;
-          }}
-          onCancel={back}
-        />
-      )}
-
-      {step.kind === "deleteLocal" && (
-        <section className="title-body">
-          <Avatar id={step.local.avatar} shadow follow />
-          <h2>
-            {step.local.name}
-            <Furigana text="の{記録|きろく}を{消|け}す？" />
-          </h2>
-          <p>
-            <Furigana text="ぬった{地図|ちず}も{消|き}えて、もうもどせないよ。" />
-          </p>
-          <button type="button" className="btn btn-main" onClick={back}>
-            やめておく
-          </button>
+        >
           <button
             type="button"
             className="btn btn-quiet"
-            onClick={() => {
-              onDeleteLocal(step.local);
-              back();
-            }}
+            onClick={() => setStep({ kind: "avatar", draft: step.draft })}
           >
-            <Furigana text="{消|け}す" />
+            もどる
           </button>
-        </section>
+        </PasskeyForm>
       )}
 
-      {step.kind === "choose" && <Footer />}
+      {step.kind === "unlock" && profile && (
+        <PasskeyForm
+          avatar={profile.avatar}
+          grade={profile.grade}
+          title={<Furigana text="{登録|とうろく}を{変|か}える" />}
+          note="ニックネーム、{学年|がくねん}、キャラクターを{変|か}えられるよ。"
+          label="パスキーを{入|い}れてね"
+          submitLabel="{次|つぎ}へ"
+          onSubmit={async (digits) => {
+            const error = await check(digits);
+            const { name, grade, avatar } = profile;
+            if (!error) setStep({ kind: "profile", draft: { name, grade, avatar } });
+            return error;
+          }}
+        >
+          <button type="button" className="btn btn-quiet" onClick={home}>
+            もどる
+          </button>
+        </PasskeyForm>
+      )}
+
+      {step.kind === "delete" && profile && (
+        <GradeContext value={profile.grade}>
+          <section className="title-body">
+            <Avatar id={profile.avatar} shadow follow />
+            <h2>
+              <Furigana text="{最初|さいしょ}からやり{直|なお}す？" />
+            </h2>
+            <p>
+              <Furigana text="わすれたパスキーは、{元|もと}にもどせないよ。{登録|とうろく}と、ぬった{地図|ちず}を{全部|ぜんぶ}{消|け}して、{新|あたら}しく{始|はじ}めることになるよ。" />
+            </p>
+            <button type="button" className="btn btn-main" onClick={home}>
+              やめておく
+            </button>
+            <button
+              type="button"
+              className="btn btn-quiet"
+              onClick={() => {
+                onDelete();
+                home();
+              }}
+            >
+              <Furigana text="{全部|ぜんぶ}{消|け}して、{新|あたら}しく{始|はじ}める" />
+            </button>
+          </section>
+        </GradeContext>
+      )}
+
+      {step.kind === "home" && <Footer />}
     </main>
   );
 }
 
 type ProfileFormProps = {
-  avatar: number;
-  known?: { name: string; grade?: number };
-  takenNames: string[];
-  onSubmit: (name: string, grade: number) => void;
+  draft: Draft;
+  onSubmit: (draft: Draft) => void;
   onCancel: () => void;
 };
 
-/** ニックネームと学年の登録。登録ずみの人には、学年だけを聞く */
-function ProfileForm({ avatar, known, takenNames, onSubmit, onCancel }: ProfileFormProps) {
-  const [name, setName] = useState(known?.name ?? "");
-  const [grade, setGrade] = useState(known?.grade ?? 0);
+function ProfileForm({ draft, onSubmit, onCancel }: ProfileFormProps) {
+  const [name, setName] = useState(draft.name);
+  const [grade, setGrade] = useState(draft.grade);
   const [error, setError] = useState<{ field: "name" | "grade"; text: string } | null>(null);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const trimmed = name.trim();
-    if (!known) {
-      const text = !trimmed
-        ? "ニックネームを{入|い}れてね"
-        : [...trimmed].length > MAX_NAME_LENGTH
-          ? `${MAX_NAME_LENGTH}{文字|もじ}までにしてね`
-          : takenNames.includes(trimmed)
-            ? "{同|おな}じニックネームの{人|ひと}がいるよ"
-            : null;
-      if (text) return setError({ field: "name", text });
+    if (!trimmed) return setError({ field: "name", text: "ニックネームを{入|い}れてね" });
+    if ([...trimmed].length > MAX_NAME_LENGTH) {
+      return setError({ field: "name", text: `${MAX_NAME_LENGTH}{文字|もじ}までにしてね` });
     }
     if (!grade) return setError({ field: "grade", text: "{学年|がくねん}を{選|えら}んでね" });
-    onSubmit(trimmed, grade);
+    onSubmit({ ...draft, name: trimmed, grade });
   };
 
   return (
     // 学年を選ぶと、この画面のふりがなもすぐに変わる
     <GradeContext value={grade}>
       <form className="title-body" onSubmit={submit}>
-        <Avatar id={avatar} follow />
-        {known ? (
-          <h2>{known.name}</h2>
-        ) : (
-          <label className="field">
-            <Furigana text="ニックネームを{教|おし}えて！" />
-            <input
-              value={name}
-              onChange={(event) => {
-                setName(event.target.value);
-                setError(null);
-              }}
-              autoFocus
-              autoComplete="off"
-              enterKeyHint="next"
-              aria-invalid={error?.field === "name"}
-              aria-describedby="form-error"
-            />
-          </label>
-        )}
+        <label className="field">
+          <Furigana text="ニックネームを{教|おし}えて！" />
+          <input
+            value={name}
+            onChange={(event) => {
+              setName(event.target.value);
+              setError(null);
+            }}
+            autoFocus
+            autoComplete="off"
+            enterKeyHint="next"
+            aria-invalid={error?.field === "name"}
+            aria-describedby="form-error"
+          />
+        </label>
         <fieldset className="grades" aria-describedby="form-error">
           <legend>
             <Furigana text="{今|いま}、{何年生|なんねんせい}？" />
@@ -336,7 +288,77 @@ function ProfileForm({ avatar, known, takenNames, onSubmit, onCancel }: ProfileF
           <Furigana text="{次|つぎ}へ" />
         </button>
         <button type="button" className="btn btn-quiet" onClick={onCancel}>
-          {known ? "もどる" : <Furigana text="アイコンを{選|えら}び{直|なお}す" />}
+          もどる
+        </button>
+      </form>
+    </GradeContext>
+  );
+}
+
+type AvatarFormProps = {
+  draft: Draft;
+  submitLabel: string;
+  /** うまくいけば null */
+  onSubmit: (draft: Draft) => string | null;
+  onBack: (draft: Draft) => void;
+};
+
+/** いっしょに学ぶキャラクターを選ぶ */
+function AvatarForm({ draft, submitLabel, onSubmit, onBack }: AvatarFormProps) {
+  const [avatar, setAvatar] = useState(draft.avatar);
+  const [error, setError] = useState("");
+  const chosen = CHARACTERS.find((c) => c.id === avatar)!;
+
+  return (
+    <GradeContext value={draft.grade}>
+      <form
+        className="title-body"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setError(onSubmit({ ...draft, avatar }) ?? "");
+        }}
+      >
+        <h2>
+          <Furigana text="キャラクターを{選|えら}ぼう！" />
+        </h2>
+        <div className="avatar-preview" aria-live="polite">
+          <Avatar key={avatar} id={avatar} follow />
+          <strong>{chosen.name}</strong>
+          <p>
+            <Furigana text={chosen.line} />
+          </p>
+        </div>
+        <fieldset className="avatar-grid">
+          <legend className="sr-only">キャラクター</legend>
+          {CHARACTERS.map(({ id, name }) => (
+            <label key={id}>
+              <input
+                type="radio"
+                name="avatar"
+                className="sr-only"
+                checked={avatar === id}
+                onChange={() => {
+                  setAvatar(id);
+                  setError("");
+                }}
+                aria-label={name}
+              />
+              <Avatar id={id} />
+            </label>
+          ))}
+        </fieldset>
+        <p className="field-error" role="alert">
+          {error && <Furigana text={error} />}
+        </p>
+        <button type="submit" className="btn btn-main">
+          <Furigana text={submitLabel} />
+        </button>
+        <button
+          type="button"
+          className="btn btn-quiet"
+          onClick={() => onBack({ ...draft, avatar })}
+        >
+          もどる
         </button>
       </form>
     </GradeContext>
@@ -344,44 +366,39 @@ function ProfileForm({ avatar, known, takenNames, onSubmit, onCancel }: ProfileF
 }
 
 type PasskeyFormProps = {
-  avatar: number;
+  avatar: CharacterId;
   grade: number;
   title: ReactNode;
   label: string;
   note: string;
   submitLabel: string;
-  cancelLabel?: string;
   /** 決めるときは、打ちまちがいに気づけるよう数字を見せる */
   visible?: boolean;
-  onSubmit: (passkey: string) => Promise<Failure | null>;
-  onCancel: () => void;
+  /** うまくいけば null、だめなら理由 */
+  onSubmit: (digits: string) => Promise<string | null>;
+  children: ReactNode;
 };
 
 /** 全角で打った数字も使えるようにする */
 const toDigits = (text: string) => text.normalize("NFKC").replace(/[^0-9]/g, "").slice(0, 4);
 
 function PasskeyForm(props: PasskeyFormProps) {
-  const { avatar, grade, title, label, note, submitLabel, cancelLabel, visible, onSubmit, onCancel } =
-    props;
+  const { avatar, grade, title, label, note, submitLabel, visible, onSubmit, children } = props;
   const [passkey, setPasskey] = useState("");
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (busy) return;
     const digits = toDigits(passkey);
     if (!PASSKEY_PATTERN.test(digits)) return setError("4けたの{数字|すうじ}を{入|い}れてね");
-    setBusy(true);
     try {
-      const failure = await onSubmit(digits);
-      if (!failure) return;
-      setError(failureText(failure));
+      const problem = await onSubmit(digits);
+      if (!problem) return;
+      setError(problem);
       if (!visible) setPasskey("");
     } catch {
-      setError("つながらなかったよ。もう{一度|いちど}ためしてね");
-    } finally {
-      setBusy(false);
+      // 暗号の機能は、https か localhost でしか使えない
+      setError("ここではパスキーを{使|つか}えないよ。おうちの{人|ひと}に{聞|き}いてね");
     }
   };
 
@@ -390,6 +407,9 @@ function PasskeyForm(props: PasskeyFormProps) {
       <form className="title-body" onSubmit={submit}>
         <Avatar id={avatar} follow />
         <h2>{title}</h2>
+        <p id="passkey-note">
+          <Furigana text={note} />
+        </p>
         <label className="field">
           <Furigana text={label} />
           <input
@@ -412,18 +432,13 @@ function PasskeyForm(props: PasskeyFormProps) {
             aria-describedby="passkey-note form-error"
           />
         </label>
-        <p id="passkey-note">
-          <Furigana text={note} />
-        </p>
         <p id="form-error" className="field-error" role="alert">
           {error && <Furigana text={error} />}
         </p>
-        <button type="submit" className="btn btn-main" disabled={busy}>
+        <button type="submit" className="btn btn-main">
           <Furigana text={submitLabel} />
         </button>
-        <button type="button" className="btn btn-quiet" onClick={onCancel} disabled={busy}>
-          {cancelLabel ?? "もどる"}
-        </button>
+        {children}
       </form>
     </GradeContext>
   );

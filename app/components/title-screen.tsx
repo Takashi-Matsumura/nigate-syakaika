@@ -3,6 +3,7 @@ import { TOTAL } from "../data/prefectures";
 import { AVATARS, MAX_NAME_LENGTH, type Player } from "../lib/players";
 import { loadProgress } from "../lib/progress";
 import { Avatar } from "./avatar";
+import { Furigana } from "./furigana";
 import { MapCredit } from "./quiz";
 
 type Props = {
@@ -58,14 +59,16 @@ export function TitleScreen({ players, onPlay, onCreate, onDelete }: Props) {
           <span>ニガテ</span>
           <span>じゃない</span>
         </h1>
-        <p>社会科の巻　都道府県シルエット</p>
+        <p>
+          <Furigana text="社会科の{巻|まき}　都道府県シルエット" />
+        </p>
       </header>
 
       {deleting ? (
         <section className="title-body" key="deleting">
           <Avatar id={deleting.avatar} shadow follow />
-          <h2>{deleting.name}の きろくを消す？</h2>
-          <p>ぬった地図も 消えて、もう もどせないよ。</p>
+          <h2>{deleting.name}の記録を消す？</h2>
+          <p>ぬった地図も消えて、もうもどせないよ。</p>
           <button type="button" className="btn btn-main" onClick={() => setDeleting(null)}>
             やめておく
           </button>
@@ -77,7 +80,7 @@ export function TitleScreen({ players, onPlay, onCreate, onDelete }: Props) {
         <form className="title-body" key="joining" onSubmit={submit}>
           <Avatar id={joining} follow />
           <label className="field">
-            ニックネームを 教えて！
+            ニックネームを教えて！
             <input
               value={name}
               onChange={(event) => {
@@ -95,15 +98,15 @@ export function TitleScreen({ players, onPlay, onCreate, onDelete }: Props) {
             {error}
           </p>
           <button type="submit" className="btn btn-main">
-            はじめる
+            始める
           </button>
           <button type="button" className="btn btn-quiet" onClick={() => setJoining(null)}>
-            アイコンを えらびなおす
+            アイコンを選び直す
           </button>
         </form>
       ) : (
         <section className="title-body" key="choosing">
-          <h2>{managing ? "だれの きろくを消す？" : "だれが あそぶ？"}</h2>
+          <h2>{managing ? "だれの記録を消す？" : "だれが遊ぶ？"}</h2>
           <ul className="slots">
             {AVATARS.map((avatar, i) => {
               const player = players.find((p) => p.avatar === avatar);
@@ -114,11 +117,11 @@ export function TitleScreen({ players, onPlay, onCreate, onDelete }: Props) {
                     className="slot"
                     disabled={managing && !player}
                     onClick={() => choose(avatar, player)}
-                    aria-label={player ? undefined : `アイコン${i + 1}、はじめての人`}
+                    aria-label={player ? undefined : `アイコン${i + 1}、初めての人`}
                   >
                     <Avatar id={avatar} shadow={!player} follow />
-                    <strong>{player ? player.name : "はじめて"}</strong>
-                    <small>{player ? `${loadProgress(player.id).collected.length} / ${TOTAL}` : "えらんでね"}</small>
+                    <strong>{player ? player.name : "初めて"}</strong>
+                    <small>{player ? `${loadProgress(player.id).collected.length} / ${TOTAL}` : "選んでね"}</small>
                   </button>
                 </li>
               );
@@ -126,7 +129,7 @@ export function TitleScreen({ players, onPlay, onCreate, onDelete }: Props) {
           </ul>
           {players.length > 0 && (
             <button type="button" className="btn btn-quiet" onClick={() => setManaging(!managing)}>
-              {managing ? "もどる" : "きろくを消す"}
+              {managing ? "もどる" : "記録を消す"}
             </button>
           )}
         </section>

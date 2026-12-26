@@ -11,6 +11,7 @@ import {
 } from "../lib/progress";
 import type { Player } from "../lib/players";
 import { Avatar } from "./avatar";
+import { Furigana } from "./furigana";
 import { JapanStage } from "./japan-stage";
 
 type Phase = "asking" | "revealed" | "known" | "unknown";
@@ -22,15 +23,15 @@ export function MapCredit() {
       <a href="https://www.gsi.go.jp/kankyochiri/gm_jpn.html" target="_blank" rel="noreferrer">
         「地球地図日本」（国土地理院）
       </a>
-      を加工して作成。びわ湖は Natural Earth。はなれた島の一部は省いています。
+      を加工して作成。琵琶湖は Natural Earth。はなれた島の一部は省いています。
     </footer>
   );
 }
 
 function streakMessage(streak: number) {
-  if (streak >= 10) return "ちずはかせ だ！";
-  if (streak >= 5) return "すごい いきおい！";
-  if (streak >= 3) return "いい ちょうし！";
+  if (streak >= 10) return "地図{博士|はかせ}だ！";
+  if (streak >= 5) return "すごい{勢|いきお}い！";
+  if (streak >= 3) return "いい調子！";
   return "やったね！";
 }
 
@@ -85,7 +86,8 @@ export function Quiz({ player, onExit }: { player: Player; onExit: () => void })
   };
 
   const reset = () => {
-    update(EMPTY_PROGRESS);
+    // 最高連続の記録は、がんばったしるしとして残す
+    update({ ...EMPTY_PROGRESS, bestStreak });
     setRetries([]);
     setStreak(0);
     setTurn(turn + 1);
@@ -108,6 +110,10 @@ export function Quiz({ player, onExit }: { player: Player; onExit: () => void })
     const go = !onButton && (event.key === "Enter" || event.key === " ");
     const key = event.key.toLowerCase();
 
+    if (confirmReset) {
+      if (key === "escape") setConfirmReset(false);
+      return;
+    }
     if (mapOpen) {
       if (key === "escape" || key === "m") closeMap();
       return;
@@ -133,7 +139,7 @@ export function Quiz({ player, onExit }: { player: Player; onExit: () => void })
   }, []);
 
   return (
-    <main className="game">
+    <main className="game" data-map={mapOpen}>
       <section className="stage" aria-label="もんだい">
         <JapanStage
           question={mapOpen ? null : pref}
@@ -154,8 +160,8 @@ export function Quiz({ player, onExit }: { player: Player; onExit: () => void })
                 ))}
               </p>
               <p className="answer-capital">
-                {pref.id === 13 ? "都庁" : pref.id === 1 ? "道庁" : pref.name.endsWith("府") ? "府庁" : "県庁"}
-                のある所：{pref.capital}
+                {pref.name.at(-1)}
+                <Furigana text={`{庁|ちょう}のある所：${pref.capital}`} />
               </p>
             </div>
           )}
@@ -173,7 +179,7 @@ export function Quiz({ player, onExit }: { player: Player; onExit: () => void })
             </span>
           </button>
           <button type="button" className="btn btn-quiet" onClick={mapOpen ? closeMap : () => setMapOpen(true)}>
-            {mapOpen ? "クイズにもどる" : "わたしの地図"} <kbd>M</kbd>
+            <Furigana text={mapOpen ? "クイズにもどる" : "{私|わたし}の地図"} /> <kbd>M</kbd>
           </button>
         </header>
 
@@ -183,13 +189,26 @@ export function Quiz({ player, onExit }: { player: Player; onExit: () => void })
           </p>
           <progress max={TOTAL} value={collected.length} aria-label="見つけた都道府県" />
           <p className="streak" data-tier={streak >= 10 ? 3 : streak >= 5 ? 2 : streak >= 2 ? 1 : 0} key={streak}>
-            {streak >= 2 ? `${streak}れんぞく！` : bestStreak >= 2 ? `さいこう ${bestStreak}れんぞく` : "\u00a0"}
+            {streak >= 2 ? `${streak}連続！` : bestStreak >= 2 ? `最高 ${bestStreak}連続` : "\u00a0"}
           </p>
         </div>
 
-        {mapOpen ? (
-          <div className="panel-body">
-            <h2>{complete ? "47都道府県 ぜんぶ せいは！" : "わたしの地図"}</h2>
+        {confirmReset ? (
+          <div className="panel-body" key="reset" data-pair="true">
+            <h2>地図をリセットする？</h2>
+            <p>地図の色が全部消えて、最初から遊べるよ。「最高 {bestStreak}連続」の記録は残るよ。</p>
+            <div className="actions">
+              <button type="button" className="btn btn-main" onClick={reset}>
+                リセットする
+              </button>
+              <button type="button" className="btn btn-soft" onClick={() => setConfirmReset(false)}>
+                やめておく
+              </button>
+            </div>
+          </div>
+        ) : mapOpen ? (
+          <div className="panel-body" key="map">
+            <h2><Furigana text={complete ? "47都道府県 全部達成！" : "{私|わたし}の地図"} /></h2>
             <ul className="regions">
               {REGIONS.map((region) => {
                 const all = PREFECTURES.filter((p) => p.region === region.id);
@@ -197,7 +216,9 @@ export function Quiz({ player, onExit }: { player: Player; onExit: () => void })
                 return (
                   <li key={region.id}>
                     <i style={{ background: `var(--region-${region.id})` }} />
-                    {region.name}
+                    <b>
+                      <Furigana text={region.name} />
+                    </b>
                     <span>
                       {done} / {all.length}
                     </span>
@@ -206,32 +227,24 @@ export function Quiz({ player, onExit }: { player: Player; onExit: () => void })
               })}
             </ul>
             <div className="actions">
-              {confirmReset ? (
-                <>
-                  <p>地図の色が ぜんぶ消えるよ。いい？</p>
-                  <button type="button" className="btn btn-soft" onClick={() => setConfirmReset(false)}>
-                    やめておく
-                  </button>
-                  <button type="button" className="btn btn-quiet" onClick={reset}>
-                    ぜんぶ消す
-                  </button>
-                </>
-              ) : (
-                <button type="button" className="btn btn-quiet" onClick={() => setConfirmReset(true)}>
-                  さいしょから やりなおす
-                </button>
-              )}
+              <button type="button" className="btn btn-quiet" onClick={() => setConfirmReset(true)}>
+                リセットして最初から
+              </button>
             </div>
           </div>
         ) : phase === "asking" ? (
-          <div className="panel-body" key="asking">
+          <div className="panel-body" key="asking" data-pair="true">
             <h2>この形、どこだ？</h2>
-            <p>声に出して答えてみよう。ヒントは何回見てもOK！</p>
+            <p className="ask-lead" data-hinted={hintCount > 0}>
+              声に出して答えてみよう。ヒントは何回見てもOK！
+            </p>
             <ol className="hints" aria-live="polite">
               {hints.slice(0, hintCount).map((hint) => (
                 <li key={hint.label}>
                   <span>{hint.label}</span>
-                  {hint.text}
+                  <b>
+                    <Furigana text={hint.text} />
+                  </b>
                 </li>
               ))}
             </ol>
@@ -240,17 +253,17 @@ export function Quiz({ player, onExit }: { player: Player; onExit: () => void })
                 答えを見る <kbd>Enter</kbd>
               </button>
               <button type="button" className="btn btn-soft" onClick={showHint} disabled={hintCount === hints.length}>
-                {hintCount === hints.length ? "ヒントは ここまで" : `ヒント ${hintCount + 1}`} <kbd>H</kbd>
+                {hintCount === hints.length ? "もうないよ" : `ヒント ${hintCount + 1}`} <kbd>H</kbd>
               </button>
             </div>
           </div>
         ) : phase === "revealed" ? (
-          <div className="panel-body" key="revealed">
-            <h2>答えは 合っていた？</h2>
+          <div className="panel-body" key="revealed" data-pair="true">
+            <h2>答えは合っていた？</h2>
             <p>地図のどこにあるかも、見ておこう。</p>
             <div className="actions">
               <button type="button" className="btn btn-main" onClick={() => judge(true)}>
-                わかった！ <kbd>1</kbd>
+                分かった！ <kbd>1</kbd>
               </button>
               <button type="button" className="btn btn-soft" onClick={() => judge(false)}>
                 まだ <kbd>2</kbd>
@@ -258,22 +271,33 @@ export function Quiz({ player, onExit }: { player: Player; onExit: () => void })
             </div>
           </div>
         ) : (
-          <div className="panel-body" key="answered">
+          <div className="panel-body" key="answered" data-pair={complete}>
             <h2>
-              {phase === "unknown"
-                ? "だいじょうぶ、また出るよ"
-                : complete
-                  ? "47都道府県 ぜんぶ せいは！"
-                  : streakMessage(streak)}
+              <Furigana
+                text={
+                  phase === "unknown"
+                    ? "だいじょうぶ、また出るよ"
+                    : complete
+                      ? "47都道府県 全部達成！"
+                      : streakMessage(streak)
+                }
+              />
             </h2>
             <div className="trivia">
-              <h3>{pref.name}の まめちしき</h3>
-              <p>{pref.trivia}</p>
+              <h3>{pref.name}の<Furigana text="{豆知識|まめちしき}" /></h3>
+              <p>
+                <Furigana text={pref.trivia} />
+              </p>
             </div>
             <div className="actions">
               <button type="button" className="btn btn-main" onClick={goNext}>
                 次の問題へ <kbd>Enter</kbd>
               </button>
+              {complete && (
+                <button type="button" className="btn btn-soft" onClick={() => setConfirmReset(true)}>
+                  リセット
+                </button>
+              )}
             </div>
           </div>
         )}

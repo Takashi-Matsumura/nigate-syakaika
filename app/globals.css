@@ -135,6 +135,14 @@ body {
   animation: ping 1100ms var(--ease-out) 950ms 3;
 }
 
+.marker {
+  fill: none;
+  stroke: var(--coral);
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+  animation: fade-in 300ms var(--ease-out) 1000ms backwards;
+}
+
 .burst {
   opacity: 0;
   animation: burst 1000ms var(--ease-out);
@@ -295,11 +303,26 @@ body {
   font-weight: 700;
 }
 
+.hints b,
+.regions b {
+  font-weight: inherit;
+}
+
 .hints span {
   display: block;
   font-size: 0.75rem;
   line-height: 1.4;
   color: var(--ink-soft);
+}
+
+rt {
+  font-size: 0.55em;
+  font-weight: 700;
+}
+
+/* ふりがなが上の行にぶつからないようにする */
+.trivia p {
+  line-height: 1.9;
 }
 
 .trivia h3 {
@@ -644,8 +667,8 @@ kbd {
   vertical-align: middle;
 }
 
-/* キーボードのない端末では、キーの案内を出さない */
-@media (hover: none) {
+/* スマホや、キーボードのない端末では、キーの案内を出さない */
+@media (max-width: 800px), (hover: none) {
   kbd {
     display: none;
   }
@@ -701,14 +724,156 @@ kbd {
 }
 
 @media (max-width: 800px) {
+  /* スマホ: 上から「名前・進み具合・地図・問題とボタン」を1画面に収める。
+     .panel の箱を外して、中身を .game の行として並べる */
   .game {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 55dvh auto;
+    grid-template-rows: auto auto minmax(168px, 1fr) auto auto;
     height: auto;
+    min-height: 100dvh;
+    background: var(--paper);
   }
 
   .panel {
-    padding: 20px;
+    display: contents;
+  }
+
+  .panel-head {
+    grid-row: 1;
+    padding: 8px 16px 0;
+    word-break: auto-phrase;
+  }
+
+  .panel-head .btn {
+    min-height: 44px;
+  }
+
+  .score {
+    grid-row: 2;
+    padding: 0 16px 10px;
+    line-height: 1.5;
+  }
+
+  .score strong {
+    font-size: 1.375rem;
+  }
+
+  .score progress {
+    height: 8px;
+  }
+
+  .streak,
+  .streak[data-tier="2"],
+  .streak[data-tier="3"] {
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+
+  .stage {
+    grid-row: 3;
+  }
+
+  .stage-svg {
+    inset: 8px;
+    width: calc(100% - 16px);
+    height: calc(100% - 16px);
+  }
+
+  .answer {
+    right: 12px;
+    bottom: 10px;
+  }
+
+  .answer-name {
+    font-size: clamp(2rem, 9.5vw, 3.5rem);
+  }
+
+  .answer-kana,
+  .answer-capital {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+
+  /* 高さをそろえて、場面が変わっても地図の大きさが動かないようにする */
+  .panel-body {
+    grid-row: 4;
+    gap: 8px;
+    min-height: 256px;
+    padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+    font-size: 1rem;
+    line-height: 1.6;
+    word-break: auto-phrase;
+  }
+
+  .panel h2 {
+    font-size: 1.375rem;
+  }
+
+  .ask-lead[data-hinted="true"] {
+    display: none;
+  }
+
+  .hints li {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 5px 12px;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .hints span {
+    flex: none;
+    width: 7.5em;
+    white-space: nowrap;
+  }
+
+  .trivia {
+    padding: 8px 14px;
+  }
+
+  .actions {
+    gap: 10px;
+  }
+
+  /* 主ボタンは右手の親指が届く右がわに置く */
+  .panel-body[data-pair="true"] .actions {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+
+  .panel-body[data-pair="true"] .btn-main {
+    order: 1;
+  }
+
+  .actions .btn {
+    padding-inline: 8px;
+  }
+
+  .actions .btn-main {
+    font-size: 1.25rem;
+  }
+
+  .regions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 24px;
+    font-size: 0.9375rem;
+  }
+
+  .regions li {
+    gap: 8px;
+    padding: 3px 0;
+  }
+
+  /* 地図の出典は、タイトル画面と「私の地図」に出す */
+  .panel footer {
+    display: none;
+  }
+
+  .game[data-map="true"] .panel footer {
+    display: block;
+    grid-row: 5;
+    padding: 0 16px 12px;
   }
 }
 

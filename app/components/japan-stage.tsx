@@ -21,6 +21,9 @@ function enlarged({ box: [x1, y1, x2, y2] }: Shape) {
   return `translate(${x}px, ${y}px) scale(${scale})`;
 }
 
+/** 地図の上で小さくて見つけにくい県か */
+const isSmall = ({ box: [x1, y1, x2, y2] }: Shape) => Math.max(x2 - x1, y2 - y1) < 75;
+
 function Burst({ x, y, power }: { x: number; y: number; power: number }) {
   const count = Math.min(10 + power * 4, 50);
   const reach = Math.min(90 + power * 18, 270);
@@ -47,11 +50,11 @@ function Burst({ x, y, power }: { x: number; y: number; power: number }) {
 }
 
 type Props = {
-  /** null のときは「わたしの地図」 */
+  /** null のときは「私の地図」 */
   question: Prefecture | null;
   questionKey: number;
   revealed: boolean;
-  /** 「わかった」のときの、れんぞく正解数。それ以外は 0 */
+  /** 「分かった」のときの、連続正解数。それ以外は 0 */
   celebrate: number;
   collected: number[];
 };
@@ -113,6 +116,9 @@ export function JapanStage({ question, questionKey, revealed, celebrate, collect
             />
             {question.id === SHIGA && <path className="lake" d={lake} />}
           </g>
+          {revealed && isSmall(shape) && (
+            <circle className="marker" cx={shape.center[0]} cy={shape.center[1]} r={52} />
+          )}
           {celebrate > 0 && <Burst x={shape.center[0]} y={shape.center[1]} power={celebrate} />}
         </g>
       )}

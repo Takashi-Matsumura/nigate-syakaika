@@ -1,7 +1,7 @@
 import { PREFECTURES, TOTAL } from "../data/prefectures";
 
 export type Progress = {
-  /** 「わかった」になった都道府県コード */
+  /** 「分かった」になった都道府県コード */
   collected: number[];
   bestStreak: number;
 };

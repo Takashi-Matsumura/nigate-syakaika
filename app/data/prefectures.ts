@@ -9,7 +9,7 @@ export type Region =
   | "kyushu";
 
 // 文章の書き方(表示は components/furigana.tsx)
-//   {漢字|かんじ}   … 遊ぶ人の学年までに習わない漢字があるときだけ、ふりがなをつける
+//   {漢字|かんじ}   … 学ぶ人の学年までに習わない漢字があるときだけ、ふりがなをつける
 //   {!那覇市|なはし} … 固有名詞。学年に関係なく、かならずふりがなをつける
 // 漢字にはすべて読みを書く。小学校で習わない漢字は、固有名詞などをのぞいてひらがなにする。
 
@@ -101,14 +101,9 @@ export const PREFECTURES: Prefecture[] = [
   p(47, "沖縄県", "おきなわけん", "{!那覇市|なはし}", "kyushu", 1, "シーサー、ゴーヤー、さとうきび", "{小|ちい}さなものも{入|い}れると、およそ690の{島|しま}があるよ。クイズに{出|で}るのは、{一番|いちばん}{大|おお}きな{!沖縄島|おきなわじま}の{辺|あた}り。"),
 ];
 
-export const TOTAL = PREFECTURES.length;
-
 export function regionName(region: Region) {
   return REGIONS.find((r) => r.id === region)!.name;
 }
-
-/** ふりがなつきの都道府県名 */
-export const nameWithKana = (pref: Prefecture) => `{!${pref.name}|${pref.kana}}`;
 
 /** 3だんかいのヒント。だんだん答えに近づく */
 export function hintsFor(pref: Prefecture) {

@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import mapData from "../data/map.json";
-import { PREFECTURES, type Prefecture } from "../data/prefectures";
+import type { Lesson, Question } from "../data/lessons";
+import { PREFECTURES } from "../data/prefectures";
 
 type Shape = { map: string; silhouette: string; box: number[]; center: number[] };
 const shapes = mapData.shapes as Record<string, Shape>;
@@ -10,6 +11,13 @@ export function shapeOf(id: number) {
 
 const { width: W, height: H, inset, lake } = mapData;
 const SHIGA = 25;
+
+export const mapSize = { width: W, height: H };
+
+/** 沖縄・奄美の別わくの線 */
+export const InsetLine = () => (
+  <path className="inset-line" d={`M0,${inset[1]}H${inset[0]}V0`} />
+);
 
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
 
@@ -24,7 +32,7 @@ function enlarged({ box: [x1, y1, x2, y2] }: Shape) {
 /** 地図の上で小さくて見つけにくい県か */
 const isSmall = ({ box: [x1, y1, x2, y2] }: Shape) => Math.max(x2 - x1, y2 - y1) < 75;
 
-function Burst({ x, y, power }: { x: number; y: number; power: number }) {
+export function Burst({ x, y, power }: { x: number; y: number; power: number }) {
   const count = Math.min(10 + power * 4, 50);
   const reach = Math.min(90 + power * 18, 270);
   return (
@@ -49,9 +57,10 @@ function Burst({ x, y, power }: { x: number; y: number; power: number }) {
   );
 }
 
-type Props = {
+export type StageProps = {
+  lesson: Lesson;
   /** null のときは「私の地図」 */
-  question: Prefecture | null;
+  question: Question | null;
   questionKey: number;
   revealed: boolean;
   /** 「分かった」のときの、連続正解数。それ以外は 0 */
@@ -59,7 +68,7 @@ type Props = {
   collected: number[];
 };
 
-export function JapanStage({ question, questionKey, revealed, celebrate, collected }: Props) {
+export function JapanStage({ question, questionKey, revealed, celebrate, collected }: StageProps) {
   const shape = question && shapes[question.id];
   const showMap = !question || revealed;
 
@@ -91,7 +100,7 @@ export function JapanStage({ question, questionKey, revealed, celebrate, collect
           );
         })}
         <path className="lake" d={lake} />
-        <path className="inset-line" d={`M0,${inset[1]}H${inset[0]}V0`} />
+        <InsetLine />
       </g>
 
       {question && shape && (
@@ -111,7 +120,7 @@ export function JapanStage({ question, questionKey, revealed, celebrate, collect
             <path
               className="silhouette-shape"
               d={shape.silhouette}
-              style={celebrate ? { fill: `var(--region-${question.region})` } : undefined}
+              style={celebrate ? { fill: `var(--region-${question.group})` } : undefined}
               data-revealed={revealed}
             />
             {question.id === SHIGA && <path className="lake" d={lake} />}

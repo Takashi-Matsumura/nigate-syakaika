@@ -1,0 +1,47 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import landformData from "../app/data/landforms.json" with { type: "json" };
+import { LANDFORMS } from "../app/data/landforms.ts";
+import { LESSONS } from "../app/data/lessons.ts";
+import { pickNext } from "../app/lib/progress.ts";
+
+const plain = (text: string) => text.replace(/\{!?([^|{}]+)\|[^|{}]+\}/g, "$1");
+
+test("漢字には、すべてふりがながある", () => {
+  for (const lesson of Object.values(LESSONS)) {
+    const texts = [
+      lesson.title,
+      lesson.about,
+      lesson.everything,
+      ...lesson.groups.map((g) => g.name),
+      ...lesson.questions.flatMap((q) => [q.ask, q.lead ?? "", q.note, q.trivia, ...q.hints.flatMap((h) => [h.label, h.text])]),
+    ];
+    for (const text of texts) {
+      const rest = text.replace(/\{!?[^|{}]+\|[ぁ-んァ-ヶー]+\}/g, "");
+      assert.doesNotMatch(rest, /[\p{Script=Han}{}|]/u, text);
+    }
+  }
+});
+
+test("問題の番号は重ならず、山や川にはすべて形がある", () => {
+  for (const { questions, groups } of Object.values(LESSONS)) {
+    assert.equal(new Set(questions.map((q) => q.id)).size, questions.length);
+    for (const q of questions) assert.ok(groups.some((g) => g.id === q.group));
+  }
+  assert.deepEqual(Object.keys(landformData.shapes).map(Number), LANDFORMS.map((f) => f.id));
+});
+
+test("山や川の、初めの2つのヒントでは答えが分からない", () => {
+  for (const { name, place, feature } of LANDFORMS) {
+    for (const hint of [place, feature]) assert.ok(!plain(hint).includes(name.slice(0, 2)), `${name}: ${hint}`);
+  }
+});
+
+test("まとまりを選ぶと、その中だけから、まだの問題を先に出す", () => {
+  const basins = LESSONS.landforms.questions.filter((q) => q.group === "basin");
+  const ids = basins.map((q) => q.id);
+  const seen: number[] = [];
+  for (let turn = 0; turn < ids.length; turn++) seen.push(pickNext(basins, seen, [], turn, seen.at(-1) ?? null));
+  assert.deepEqual(seen.toSorted(), ids);
+  assert.ok(ids.includes(pickNext(basins, ids, [], 9, ids[0])));
+});

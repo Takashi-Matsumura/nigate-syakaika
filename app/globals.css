@@ -24,6 +24,17 @@
   --region-shikoku: oklch(80% 0.15 130);
   --region-kyushu: oklch(72% 0.16 0);
 
+  --relief-0: oklch(92% 0.05 95);
+  --relief-1: oklch(86% 0.07 80);
+  --relief-2: oklch(76% 0.08 68);
+  --relief-3: oklch(63% 0.08 58);
+  --lowland: oklch(95% 0.045 130);
+
+  --kind-river: oklch(52% 0.17 255);
+  --kind-mountain: oklch(52% 0.12 50);
+  --kind-plain: oklch(62% 0.16 145);
+  --kind-basin: oklch(56% 0.18 310);
+
   --chara-green: oklch(74% 0.13 160);
   --chara-blue: oklch(72% 0.12 255);
   --chara-purple: oklch(70% 0.14 310);
@@ -155,6 +166,58 @@ body {
   animation: burst 1000ms var(--ease-out);
 }
 
+/* ---- 地形図(山・川・平野) ---- */
+.landforms {
+  transform-origin: 0 0;
+  transition: transform 1000ms var(--ease-in-out);
+  animation: fade-in 350ms var(--ease-out);
+}
+
+.landforms path {
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.lowland {
+  fill: var(--lowland);
+}
+
+.border {
+  fill: none;
+  stroke: var(--coast);
+  stroke-width: 1;
+  stroke-opacity: 0.6;
+}
+
+.stream {
+  fill: none;
+  stroke: var(--coast);
+  stroke-width: 1.5;
+}
+
+.found,
+.target {
+  fill-opacity: 0.6;
+  stroke-width: 1.5;
+}
+
+.target {
+  fill: var(--coral);
+  stroke: var(--coral);
+  stroke-width: 3;
+  animation: blink-in 700ms var(--ease-in-out) 350ms 3;
+}
+
+:is(.found, .target)[data-line="true"] {
+  fill: none;
+  stroke-width: 4;
+}
+
+.target[data-line="true"] {
+  stroke-width: 6;
+}
+
 /* 答えは、海が広くあいている右下に出す */
 .answer {
   position: absolute;
@@ -180,6 +243,112 @@ body {
 .answer-name span {
   display: inline-block;
   animation: char-in 420ms var(--ease-out) backwards;
+}
+
+/* ---- 教材をえらぶ画面 ---- */
+.lesson-select {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 440px;
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: max(16px, env(safe-area-inset-top)) 20px max(12px, env(safe-area-inset-bottom));
+  word-break: auto-phrase;
+}
+
+.lesson-select header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.lesson-select header .avatar {
+  width: 56px;
+  height: 56px;
+}
+
+.lesson-select h1 {
+  font-size: 1.5rem;
+  font-weight: 900;
+}
+
+.lesson-select section {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px 18px;
+  border-radius: 20px;
+  background: var(--paper);
+}
+
+.lesson-select h2 {
+  font-size: 1.25rem;
+  font-weight: 900;
+  line-height: 1.5;
+}
+
+.lesson-select section p {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.lesson-count {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.lesson-select .btn-main {
+  padding-block: 10px;
+  font-size: 1.1875rem;
+}
+
+.lesson-select ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+@media (max-width: 374px) {
+  .lesson-select ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.lesson-select li .btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 48px;
+  padding: 4px 10px;
+  font-size: 0.875rem;
+  text-align: left;
+}
+
+.lesson-select li i {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+}
+
+.lesson-select li small {
+  margin-left: auto;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.lesson-select > .btn-quiet {
+  align-self: center;
+  min-height: 44px;
+  color: var(--ink);
 }
 
 /* ---- 右のパネル ---- */
@@ -245,6 +414,9 @@ body {
 .score progress {
   grid-row: 2;
   grid-column: 1 / -1;
+}
+
+:is(.score, .lesson-count) progress {
   width: 100%;
   height: 14px;
   appearance: none;
@@ -254,16 +426,16 @@ body {
   background: var(--tint);
 }
 
-.score progress::-webkit-progress-bar {
+:is(.score, .lesson-count) progress::-webkit-progress-bar {
   background: var(--tint);
 }
 
-.score progress::-webkit-progress-value {
+:is(.score, .lesson-count) progress::-webkit-progress-value {
   border-radius: 7px;
   background: var(--sun);
 }
 
-.score progress::-moz-progress-bar {
+:is(.score, .lesson-count) progress::-moz-progress-bar {
   background: var(--sun);
 }
 
@@ -916,6 +1088,12 @@ kbd {
   }
 }
 
+@keyframes blink-in {
+  50% {
+    opacity: 0.25;
+  }
+}
+
 @keyframes ping {
   from {
     opacity: 1;
@@ -1106,8 +1284,13 @@ kbd {
     animation: none;
   }
 
-  .eyes {
+  .eyes,
+  .target {
     animation: none;
+  }
+
+  .landforms {
+    transition: none;
   }
 
   .burst {

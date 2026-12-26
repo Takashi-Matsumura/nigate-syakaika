@@ -1,6 +1,6 @@
 import { CHARACTERS, type CharacterId, isCharacterId } from "../data/characters.ts";
 
-/** 遊ぶ人。1つのブラウザに1人だけで、このブラウザの中にだけ保存する */
+/** 学ぶ人。1つのブラウザに1人だけで、このブラウザの中にだけ保存する */
 export type Profile = {
   name: string;
   avatar: CharacterId;

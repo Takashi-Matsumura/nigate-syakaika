@@ -3,7 +3,9 @@
 import { useState, useSyncExternalStore } from "react";
 import { type Profile, deleteProfile, loadProfile, saveProfile } from "../lib/profile";
 import { type Progress, deleteProgress, loadProgress, saveProgress } from "../lib/progress";
+import type { Lesson } from "../data/lessons";
 import { Furigana, GradeContext } from "./furigana";
+import { LessonSelect } from "./lesson-select";
 import { Quiz } from "./quiz";
 import { TitleScreen } from "./title-screen";
 
@@ -17,7 +19,8 @@ export function App() {
 
 function Main() {
   const [profile, setProfile] = useState(loadProfile);
-  const [playing, setPlaying] = useState(false);
+  /** タイトル画面では null */
+  const [playing, setPlaying] = useState<"select" | { lesson: Lesson; group: string | null } | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
 
   const save = (next: Profile) => {
@@ -39,20 +42,35 @@ function Main() {
       <TitleScreen
         profile={profile}
         onSave={save}
-        onPlay={() => setPlaying(true)}
+        onPlay={() => setPlaying("select")}
         onDelete={remove}
       />
     );
   }
 
+  if (playing === "select") {
+    return (
+      <GradeContext value={profile.grade}>
+        <LessonSelect
+          player={profile}
+          onSelect={(lesson, group) => setPlaying({ lesson, group })}
+          onBack={() => setPlaying(null)}
+        />
+      </GradeContext>
+    );
+  }
+
+  const { lesson, group } = playing;
   return (
     <GradeContext value={profile.grade}>
       <Quiz
+        lesson={lesson}
+        group={group}
         player={profile}
-        initialProgress={loadProgress()}
-        onSave={(progress: Progress) => setSaveFailed(!saveProgress(progress))}
+        initialProgress={loadProgress(lesson.id)}
+        onSave={(progress: Progress) => setSaveFailed(!saveProgress(lesson.id, progress))}
         onExit={() => {
-          setPlaying(false);
+          setPlaying("select");
           setSaveFailed(false);
         }}
       />

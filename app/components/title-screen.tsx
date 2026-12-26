@@ -4,7 +4,7 @@ import { AVATARS, GRADES, MAX_NAME_LENGTH, type Player } from "../lib/players";
 import { loadProgress } from "../lib/progress";
 import { Avatar } from "./avatar";
 import { Furigana, GradeContext } from "./furigana";
-import { MapCredit } from "./quiz";
+import { Footer } from "./quiz";
 
 type Props = {
   players: Player[];
@@ -143,7 +143,7 @@ export function TitleScreen({ players, onPlay, onCreate, onSetGrade, onDelete }:
         </section>
       )}
 
-      {!compact && <MapCredit />}
+      {!compact && <Footer />}
     </main>
   );
 }

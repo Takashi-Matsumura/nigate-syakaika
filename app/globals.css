@@ -365,6 +365,12 @@ rt {
   text-decoration: underline;
 }
 
+.copyright {
+  display: block;
+  margin-top: 4px;
+  font-size: inherit;
+}
+
 /* ---- タイトル画面(スマホの縦画面が基準。広い画面でも同じ1列のまま) ---- */
 .title-screen {
   display: flex;

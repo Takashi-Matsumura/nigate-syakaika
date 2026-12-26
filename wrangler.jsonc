@@ -4,6 +4,8 @@
   "compatibility_date": "2026-12-01",
   // サーバの処理はなく、書き出したファイルを配るだけ
   "assets": { "directory": "./out", "not_found_handling": "404-page" },
-  "workers_dev": true,
+  // 記録は URL ごとに保存されるので、公開したあとは変えない
+  "routes": [{ "pattern": "nigate.pineville.dev", "custom_domain": true }],
+  "workers_dev": false,
   "preview_urls": false
 }

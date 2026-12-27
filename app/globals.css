@@ -42,6 +42,9 @@
   --kind-sight: oklch(55% 0.18 25);
   --kind-landmark: oklch(52% 0.18 310);
   --kind-field: oklch(52% 0.13 150);
+  --kind-farm: oklch(62% 0.16 145);
+  --kind-fish: oklch(52% 0.17 255);
+  --kind-factory: oklch(56% 0.18 310);
 
   /* 色覚のちがいがあっても見分けられるか、となりどうしを確かめた順 */
   --climate-hokkaido: oklch(55% 0.17 262);
@@ -259,6 +262,42 @@ body {
 
 .found.halo {
   stroke-width: 12;
+}
+
+/* ---- 産業 ---- */
+.picture {
+  stroke: var(--ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.industry-map {
+  transition: transform 1000ms var(--ease-in-out);
+}
+
+.product-name {
+  fill: var(--ink);
+  font-size: 22px;
+  font-weight: 900;
+}
+
+/* 漁港は点、工業地帯は太い線。拡大しても太さは変わらない */
+:is(.found, .target).spot,
+:is(.found, .target).belt {
+  fill: none;
+  stroke-width: 24;
+  stroke-opacity: 0.8;
+}
+
+.found.spot,
+.found.belt {
+  stroke-width: 12;
+}
+
+/* 「◯◯工業地域」は長いので、小さめにする */
+.game[data-lesson="industries"] .answer-name {
+  font-size: clamp(2rem, 4.2vw, 4.25rem);
 }
 
 /* ---- 地図記号 ---- */
@@ -1389,6 +1428,14 @@ kbd {
     transform: scale(0.56);
   }
 
+  .target:is(.spot, .belt) {
+    stroke-width: 14;
+  }
+
+  .found:is(.spot, .belt) {
+    stroke-width: 6;
+  }
+
   .answer-name {
     font-size: clamp(2rem, 9.5vw, 3.5rem);
   }
@@ -1488,11 +1535,24 @@ kbd {
     transform: scale(0.44);
   }
 
-  .game:is([data-lesson="seas"], [data-lesson="climate"]) .answer-name {
+  /* 長い名前の場所をあけるため、答えのときだけ地図を左へよせる */
+  .industry-map[data-revealed="true"] {
+    transform: translateX(-46px);
+  }
+
+  .game[data-lesson="industries"] .answer {
+    bottom: 4px;
+  }
+
+  .game[data-lesson="industries"] .answer-kana {
+    font-size: 0.75rem;
+  }
+
+  .game:is([data-lesson="seas"], [data-lesson="climate"], [data-lesson="industries"]) .answer-name {
     font-size: 1.5rem;
   }
 
-  .game:is([data-lesson="seas"], [data-lesson="climate"]) .answer-capital {
+  .game:is([data-lesson="seas"], [data-lesson="climate"], [data-lesson="industries"]) .answer-capital {
     font-size: 0.75rem;
   }
 }
@@ -1514,6 +1574,7 @@ kbd {
   }
 
   .landforms,
+  .industry-map,
   .question-card {
     transition: none;
   }

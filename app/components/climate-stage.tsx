@@ -1,18 +1,11 @@
 import { CLIMATES, CLIMATE_ZONES, type Climate } from "../data/climate";
 import { PREFECTURES } from "../data/prefectures";
+import { project } from "../lib/map-projection";
 import { plainText } from "./furigana";
 import { Burst, InsetLine, type StageProps, mapSize, shapeOf } from "./japan-stage";
 
 const nameOf = ({ town, zone }: Climate) =>
   `${plainText(town)}：${CLIMATE_ZONES.find(({ id }) => id === zone)!.name}`;
-
-// 地図は scripts/build-map.mjs と同じ図法。沖縄・奄美は左上の別わく
-const SCALE = 1000 / (149.1 - 128.1);
-const mercator = (lat: number) => (Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) * 180) / Math.PI;
-const project = ([lon, lat]: [number, number]) =>
-  lat < 30
-    ? [14 + (lon - 122.8) * SCALE * 1.35, 14 + (mercator(28.7) - mercator(lat)) * SCALE * 1.35]
-    : [(lon - 128.1) * SCALE, (mercator(45.7) - mercator(lat)) * SCALE];
 
 // 教科書の雨温図と同じく、左を気温、右を降水量にする。
 // 目もりはどの町でも同じにして、くらべられるようにする

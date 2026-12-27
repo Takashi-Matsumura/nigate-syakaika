@@ -76,6 +76,17 @@ const ICONS: Record<LessonId, { background: string; picture: ReactNode }> = {
       </>
     ),
   },
+  industries: {
+    background: "var(--lowland)",
+    picture: (
+      <>
+        <path className="line" fill="var(--chara-metal)" d="M10 84V48l22-14v14l22-14v14l22-14v50z" />
+        <path className="line" fill="var(--coral)" d="M72 52V14h14v70H72z" />
+        <path className="line" fill="var(--sun)" d="M22 60h10v10H22zM44 60h10v10H44z" />
+        <path className="line" fill="none" d="M4 84h92" />
+      </>
+    ),
+  },
 };
 
 /** スマホのアプリのような、角の丸い教材のアイコン */

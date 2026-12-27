@@ -11,12 +11,13 @@ import type { CharacterId } from "../data/characters";
 import { Avatar } from "./avatar";
 import { Furigana, plainText } from "./furigana";
 import { ClimateStage } from "./climate-stage";
+import { IndustryStage } from "./industry-stage";
 import { JapanStage } from "./japan-stage";
 import { LandformStage } from "./landform-stage";
 import { SeaStage } from "./sea-stage";
 import { SymbolStage } from "./symbol-stage";
 
-const STAGES = { prefectures: JapanStage, landforms: LandformStage, seas: SeaStage, symbols: SymbolStage, climate: ClimateStage };
+const STAGES = { prefectures: JapanStage, landforms: LandformStage, seas: SeaStage, symbols: SymbolStage, climate: ClimateStage, industries: IndustryStage };
 
 type Phase = "asking" | "revealed" | "known" | "unknown";
 
@@ -47,6 +48,7 @@ export function Footer({ lessonId }: { lessonId?: LessonId }) {
           の平年値（1991～2020年）をもとに作成。
         </>
       )}
+      {lessonId === "industries" && "統計：農林水産省など。"}
       地図：
       <a href="https://www.gsi.go.jp/kankyochiri/gm_jpn.html" target="_blank" rel="noreferrer">
         「地球地図日本」（国土地理院）

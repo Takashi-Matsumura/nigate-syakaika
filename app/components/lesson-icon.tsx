@@ -97,6 +97,17 @@ const ICONS: Record<LessonId, { background: string; picture: ReactNode }> = {
       </>
     ),
   },
+  speak: {
+    background: "var(--chara-orange)",
+    picture: (
+      <>
+        <path className="line" fill="var(--paper)" d="M16 16h68q8 0 8 8v40q0 8-8 8H72v16L54 72H16q-8 0-8-8V24q0-8 8-8z" />
+        <text x="50" y="56" textAnchor="middle" fontSize="35" fontWeight="900" fill="var(--ink)">
+          Hi!
+        </text>
+      </>
+    ),
+  },
   words: {
     background: "var(--region-kanto)",
     picture: (

@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { type Profile, deleteProfile, loadProfile, saveProfile } from "../lib/profile";
 import { type Progress, deleteProgress, loadProgress, saveProgress } from "../lib/progress";
-import { type Lesson, SUBJECTS, metFirst, subjectsFor } from "../data/lessons";
+import { type Lesson, SUBJECTS, heardFirst, metFirst, subjectsFor } from "../data/lessons";
 import { Flash } from "./flash";
 import { Furigana, GradeContext } from "./furigana";
 import { LessonHome, LessonPractice } from "./lesson-select";
@@ -16,6 +16,12 @@ type Screen =
   | { name: "practice"; lesson: Lesson }
   /** group が null なら、全部の問題 */
   | { name: "quiz"; lesson: Lesson; group: string | null };
+
+/** 前の段階の教材で出会った単語から出す */
+const arrange = (lesson: Lesson) =>
+  lesson.id === "speak"
+    ? heardFirst(lesson, loadProgress("words").collected, loadProgress("speak").collected)
+    : metFirst(lesson, loadProgress("flash").seen ?? {});
 
 const noSubscribe = () => () => {};
 
@@ -83,9 +89,7 @@ function Main() {
       <GradeContext value={profile.grade}>
         <LessonPractice
           lesson={lesson}
-          onSelect={(group) =>
-            setScreen({ name: "quiz", lesson: metFirst(lesson, loadProgress("flash").seen ?? {}), group })
-          }
+          onSelect={(group) => setScreen({ name: "quiz", lesson: arrange(lesson), group })}
           onBack={() => setScreen({ name: "home" })}
         />
       </GradeContext>

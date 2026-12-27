@@ -54,6 +54,7 @@
   --kind-noun: oklch(52% 0.17 255);
   --kind-time: oklch(62% 0.16 145);
   --kind-phrase: oklch(56% 0.18 310);
+  --kind-sentence: oklch(58% 0.12 185);
 
   /* 色覚のちがいがあっても見分けられるか、となりどうしを確かめた順 */
   --climate-hokkaido: oklch(55% 0.17 262);
@@ -408,14 +409,56 @@ body {
 }
 
 /* 2語の単語のあいだを、つめない */
-.game[data-lesson="words"] .answer-name span {
+.game:is([data-lesson="words"], [data-lesson="speak"]) .answer-name span {
   white-space: pre;
 }
 
 /* 答えは意味なので、つづりに負けない大きさにする */
-.game[data-lesson="words"] .answer-capital {
+.game:is([data-lesson="words"], [data-lesson="speak"]) .answer-capital {
   font-size: clamp(1.25rem, 2.2vw, 2rem);
   font-weight: 900;
+}
+
+/* ---- 英語で言う ---- */
+.speak-prompt {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.speak-prompt p {
+  max-width: 100%;
+  padding: 0.9em 1.1em;
+  border-radius: 28px;
+  background: var(--paper);
+  font-size: clamp(1.75rem, 4vw, 3.5rem);
+  font-weight: 900;
+  line-height: 1.6;
+  text-align: center;
+  word-break: auto-phrase;
+  animation: fade-in 300ms var(--ease-out);
+}
+
+.speak-prompt p[data-sentence="true"] {
+  font-size: clamp(1.25rem, 2.6vw, 2.25rem);
+}
+
+.answer-name[data-sentence="true"] {
+  font-size: clamp(1.5rem, 3.4vw, 3.25rem);
+  white-space: normal;
+  text-wrap: balance;
+}
+
+.word-table li[data-sentence="true"] {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 1024px) {
+  .word-table li[data-sentence="true"] {
+    grid-column: span 3;
+  }
 }
 
 /* ---- 気候のグラフ ---- */
@@ -499,7 +542,7 @@ body {
   margin-inline: auto;
 }
 
-.game:is([data-lesson="symbols"], [data-lesson="climate"], [data-lesson="words"]) .answer {
+.game:is([data-lesson="symbols"], [data-lesson="climate"], [data-lesson="words"], [data-lesson="speak"]) .answer {
   inset: auto 4% 5%;
 }
 
@@ -1689,7 +1732,7 @@ kbd {
     inset: 10px auto auto 12px;
   }
 
-  .game:is([data-lesson="symbols"], [data-lesson="climate"], [data-lesson="words"]) .answer {
+  .game:is([data-lesson="symbols"], [data-lesson="climate"], [data-lesson="words"], [data-lesson="speak"]) .answer {
     inset: auto 8px 8px;
   }
 

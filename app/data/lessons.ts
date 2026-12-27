@@ -18,6 +18,10 @@ export type Question = {
   level: 1 | 2 | 3;
   group: string;
   ask: string;
+  /** 絵や音のかわりに見せる日本語。これを見て英語で言う */
+  prompt?: string;
+  /** 答えが文か。長いので、折り返して小さめに出す */
+  sentence?: boolean;
   /** 声に出して答えてね、の下に出す補足 */
   lead?: string;
   /** 答えの下に小さく出す */
@@ -37,7 +41,7 @@ export type Group = {
   juniorHigh?: boolean;
 };
 
-export type LessonId = "prefectures" | "landforms" | "seas" | "symbols" | "climate" | "industries" | "flash" | "words";
+export type LessonId = "prefectures" | "landforms" | "seas" | "symbols" | "climate" | "industries" | "flash" | "words" | "speak";
 
 export type Lesson = {
   /** 記録の保存先の名前にもなるので、あとから変えない */
@@ -333,7 +337,74 @@ const words: Lesson = {
   ],
 };
 
-export const LESSONS: Record<LessonId, Lesson> = { prefectures, landforms, seas, symbols, climate, industries, flash, words };
+/** 例文の問題の番号は、もとの単語の番号にこの数を足したもの。記録に保存されるので、あとから変えない */
+export const SENTENCE_ID = 10000;
+
+const SAY_IN_ENGLISH = "{英語|えいご}で{何|なん}と{言|い}う？";
+
+/** 「be good at」を「b• g••• a•」のように、最初の文字だけにする */
+const initialsOf = (word: string) => word.replace(/\B[a-z]/g, "•");
+
+/** 例文の中の、その単語の所をあける */
+const blankOf = (example: string, word: string) =>
+  example.replace(new RegExp(`\\b${word.replace(/^be /, "")}\\b`, "i"), "＿＿＿");
+
+const speaking: Lesson = {
+  id: "speak",
+  title: "{英語|えいご}で{言|い}ってみよう",
+  short: "{言|い}ってみよう",
+  about: "{日本語|にほんご}を{見|み}て、{英語|えいご}で{言|い}ってみよう",
+  everything: "{言|い}ってみよう",
+  thing: "{英語|えいご}",
+  look: "ほかの{言|い}い{方|かた}でも、{意味|いみ}が{合|あ}っていればOK。{音|おと}をまねして、もう{一度|いちど}{言|い}ってみよう。",
+  practice: true,
+  sound: true,
+  groups: [...FLASH_GROUPS, { id: "sentence", name: "{例文|れいぶん}", juniorHigh: true, color: "var(--kind-sentence)" }],
+  questions: [
+    ...FLASH_WORDS.map(({ id, kind, word, meaning, example, translation }) => {
+      const listening = words.questions.find((q) => q.id === id)!;
+      return {
+        id,
+        name: word,
+        level: 2 as const,
+        group: kind,
+        prompt: meaning,
+        ask: SAY_IN_ENGLISH,
+        note: meaning,
+        hints: [
+          example ? { label: "{文|ぶん}の{中|なか}では", text: blankOf(example, word) } : listening.hints[0],
+          { label: "{最初|さいしょ}の{文字|もじ}", text: initialsOf(word) },
+        ],
+        example,
+        trivia: translation ?? listening.trivia,
+      };
+    }),
+    ...FLASH_WORDS.flatMap(({ id, word, example, translation }) =>
+      example && translation
+        ? [
+            {
+              id: id + SENTENCE_ID,
+              name: example,
+              level: 3 as const,
+              group: "sentence",
+              prompt: translation,
+              sentence: true,
+              ask: SAY_IN_ENGLISH,
+              note: translation,
+              hints: [
+                { label: "{使|つか}う{言葉|ことば}", text: word },
+                { label: "{文|ぶん}の{始|はじ}まり", text: `${example.split(" ").slice(0, 2).join(" ")} …` },
+              ],
+              example,
+              trivia: translation,
+            },
+          ]
+        : [],
+    ),
+  ],
+};
+
+export const LESSONS: Record<LessonId, Lesson> = { prefectures, landforms, seas, symbols, climate, industries, flash, words, speak: speaking };
 
 /** 教科。教材を選ぶ画面と「見つけた」の数は、教科ごとに分ける */
 export type Subject = {
@@ -351,7 +422,7 @@ export const SUBJECTS: Subject[] = [
     master: "{地図|ちず}{博士|はかせ}だ！",
     lessons: [prefectures, landforms, seas, symbols, climate, industries],
   },
-  { id: "english", name: "{英語|えいご}", master: "{英語|えいご}{博士|はかせ}だ！", lessons: [flash, words] },
+  { id: "english", name: "{英語|えいご}", master: "{英語|えいご}{博士|はかせ}だ！", lessons: [flash, words, speaking] },
 ];
 
 /** その学年に出す教材と問題だけにした教科。出す問題のない教材は除く。中学生には、中学生用のまとまりを先にならべる */
@@ -380,6 +451,16 @@ export const metFirst = (lesson: Lesson, seen: Record<number, number>): Lesson =
           return FLASH_GROUPS.some(({ id }) => id === q.group) ? { ...q, level: 2 } : q;
         }),
       };
+
+/** 聞いて分かった単語と、もう言えた単語の例文を、先に出す */
+export const heardFirst = (lesson: Lesson, heard: number[], said: number[]): Lesson => ({
+  ...lesson,
+  questions: lesson.questions.map((q) => {
+    if (q.sentence)
+      return said.includes(q.id - SENTENCE_ID) ? { ...q, level: 1, lead: "{前|まえ}に{言|い}えた{言葉|ことば}の{文|ぶん}だよ！" } : q;
+    return heard.includes(q.id) ? { ...q, level: 1, lead: "{聞|き}き{取|と}りで{分|わ}かった{単語|たんご}だよ！" } : q;
+  }),
+});
 
 export const subjectOf = ({ id }: Lesson) => SUBJECTS.find(({ lessons }) => lessons.some((l) => l.id === id))!;
 

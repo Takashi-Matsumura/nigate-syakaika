@@ -16,8 +16,13 @@ function findVoice(): SpeechSynthesisVoice | null {
   return american.find((v) => v.default) ?? american[0] ?? voices[0] ?? null;
 }
 
-/** 英語を読み上げる。前の声がまだ続いていれば、止めてから */
-export function speak(text: string) {
+/** 読み上げの速さ。添字0が1年生、最後が中学生。1 がふつうの速さ */
+const RATES = [0.55, 0.6, 0.65, 0.7, 0.8, 0.9, 1];
+
+export const rateFor = (grade: number) => RATES[grade - 1] ?? 1;
+
+/** 英語を、学年に合わせた速さで読み上げる。前の声がまだ続いていれば、止めてから */
+export function speak(text: string, grade: number) {
   const engine = synth();
   const voice = findVoice();
   if (!engine || !voice) return;
@@ -25,8 +30,7 @@ export function speak(text: string) {
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.voice = voice;
   utterance.lang = voice.lang.replace("_", "-");
-  // 初めて聞く単語なので、少しゆっくり
-  utterance.rate = 0.8;
+  utterance.rate = rateFor(grade);
   engine.speak(utterance);
 }
 

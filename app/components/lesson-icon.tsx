@@ -119,6 +119,17 @@ const ICONS: Record<LessonId, { background: string; picture: ReactNode }> = {
       </>
     ),
   },
+  situations: {
+    background: "var(--coral)",
+    picture: (
+      <>
+        <path className="line" fill="var(--paper)" d="M50 8q18 12 36 12 2 50-36 72-38-22-36-72 18 0 36-12z" />
+        <text x="50" y="66" textAnchor="middle" fontSize="50" fontWeight="900" fill="var(--ink)">
+          ?
+        </text>
+      </>
+    ),
+  },
   words: {
     background: "var(--region-kanto)",
     picture: (

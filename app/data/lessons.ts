@@ -6,6 +6,7 @@ import { IT_KINDS, IT_WORDS } from "./it-words.ts";
 import { LANDFORMS, LANDFORM_KINDS } from "./landforms.ts";
 import { PREFECTURES, REGIONS, hintsFor } from "./prefectures.ts";
 import { SEAS, SEA_KINDS } from "./seas.ts";
+import { SITUATIONS, SITUATION_KINDS } from "./situations.ts";
 import { SYMBOLS, SYMBOL_KINDS } from "./symbols.ts";
 import { WORDS, WORD_KINDS } from "./words.ts";
 
@@ -23,7 +24,7 @@ export type Question = {
   ask: string;
   /** 絵や音のかわりに見せる日本語。これを見て英語で言う */
   prompt?: string;
-  /** 答えが文か。長いので、折り返して小さめに出す */
+  /** 答えが文か。長いので、空白で折り返して小さめに出す */
   sentence?: boolean;
   /** 声に出して答えてね、の下に出す補足 */
   lead?: string;
@@ -44,7 +45,7 @@ export type Group = {
   juniorHigh?: boolean;
 };
 
-export type LessonId = "prefectures" | "landforms" | "seas" | "symbols" | "climate" | "industries" | "flash" | "words" | "speak" | "it";
+export type LessonId = "prefectures" | "landforms" | "seas" | "symbols" | "climate" | "industries" | "flash" | "words" | "speak" | "it" | "situations";
 
 export type Lesson = {
   /** 記録の保存先の名前にもなるので、あとから変えない */
@@ -57,6 +58,8 @@ export type Lesson = {
   everything: string;
   /** 見つけたものがならぶもの。「私の◯◯」「◯◯をリセットする？」と出す */
   thing: string;
+  /** 答えが1つに決まらない教材での、答え合わせの言い方 */
+  talk?: { check: string; yes: string; recap: string };
   /** 答え合わせのときに出すひとこと */
   look?: string;
   groups: Group[];
@@ -435,7 +438,37 @@ const itWords: Lesson = {
   })),
 };
 
-export const LESSONS: Record<LessonId, Lesson> = { prefectures, landforms, seas, symbols, climate, industries, flash, words, speak: speaking, it: itWords };
+const situations: Lesson = {
+  id: "situations",
+  title: "これ、どうする？",
+  short: "どうする？",
+  about: "スマホやパソコンに{出|で}た{画面|がめん}を{見|み}て、{自分|じぶん}ならどうするか{言|い}ってみよう",
+  everything: "これ、どうする？",
+  thing: "{守|まも}り{方|かた}",
+  talk: { check: "にた{答|こた}えを{言|い}えた？", yes: "{言|い}えた！", recap: "{覚|おぼ}えておこう" },
+  look: "ほかの{答|こた}えでも、{自分|じぶん}や{友|とも}だちを{守|まも}れるならOK。どうしてそうするのかも{言|い}ってみよう。",
+  practice: true,
+  groups: SITUATION_KINDS.map(({ id, name }) => ({ id, name, color: `var(--kind-${id})` })),
+  questions: SITUATIONS.map(({ id, kind, level, juniorHigh, action, reason, look, think, trivia }) => ({
+    id,
+    name: action,
+    sentence: true,
+    level,
+    group: kind,
+    juniorHigh,
+    ask: "これ、どうする？",
+    lead: "{気|き}をつける{所|ところ}は、あるかな？ないかな？",
+    note: reason,
+    hints: [
+      { label: "よく{見|み}よう", text: look },
+      { label: "{考|かんが}えよう", text: think },
+      { label: "{答|こた}えの{始|はじ}まり", text: `「${action.split(" ")[0].replace("人", "{人|ひと}")}」` },
+    ],
+    trivia,
+  })),
+};
+
+export const LESSONS: Record<LessonId, Lesson> = { prefectures, landforms, seas, symbols, climate, industries, flash, words, speak: speaking, it: itWords, situations };
 
 /** 教科。教材を選ぶ画面と「見つけた」の数は、教科ごとに分ける */
 export type Subject = {
@@ -454,7 +487,7 @@ export const SUBJECTS: Subject[] = [
     lessons: [prefectures, landforms, seas, symbols, climate, industries],
   },
   { id: "english", name: "{英語|えいご}", master: "{英語|えいご}{博士|はかせ}だ！", lessons: [flash, words, speaking] },
-  { id: "it", name: "IT", master: "IT{博士|はかせ}だ！", lessons: [itWords] },
+  { id: "it", name: "IT", master: "IT{博士|はかせ}だ！", lessons: [itWords, situations] },
 ];
 
 /** その学年に出す教材と問題だけにした教科。出す問題のない教材は除く。中学生には、中学生用のまとまりを先にならべる */

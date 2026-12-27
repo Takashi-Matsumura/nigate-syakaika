@@ -23,6 +23,7 @@
 ### IT
 
 - **ITワード**（小学生24問、中学生32問）：動く絵を見て、ITの言葉を答えます。目に見えないしくみを、つくえや番号札などの身近なものにたとえています。答えを見ると、絵が本当の場面に変わります。「機械の中」「ネット」「安全を守る」「プログラム」があり、中学生には「OS」や「変数」なども出ます
+- **これ、どうする？**（小学生16問、中学生20問）：あやしいメッセージや、写真の投稿、うわさなどの画面を見て、自分ならどうするかを声に出して答えます。答えを見ると、気をつける所に印がつきます。心配のない、ふつうの画面もまざっています。「メッセージ」「SNS・写真」「ゲーム・サイト」「うわさ・AI」があります。画面の名前やサイトは、すべて作ったものです
 
 「ニガテじゃない」は、苦手な教科を学びに変えるシリーズで、これが1作目です。
 
@@ -76,7 +77,7 @@
 2. 社会、英語、ITから選び、教材を選ぶ
 3. 地図や絵、グラフを見たり、音を聞いたりして、声に出して答える
 4. 「答えを見る」で、答えを確かめる
-5. 「分かった！」（「言ってみよう」では「言えた！」）か「まだ」を自分で選ぶ
+5. 「分かった！」（「言ってみよう」と「これ、どうする？」では「言えた！」）か「まだ」を自分で選ぶ
 
 フラッシュ英単語だけは、問題も答え合わせもありません。流れてくる単語をながめるだけです。
 
@@ -157,6 +158,8 @@ npm run deploy            # 書き出して、Cloudflare に公開する
 | `app/data/words.ts` | 英単語の意味、ヒント、豆知識 |
 | `app/components/word-picture.tsx` | 英単語の絵 |
 | `app/data/it-words.ts` | ITワードの質問、ヒント、豆知識 |
+| `app/data/situations.ts` | 「これ、どうする？」の画面の文、答え、ヒント |
+| `app/components/situation-stage.tsx` | 「これ、どうする？」の画面 |
 | `app/components/it-scenes/` | ITワードの動く絵。種類ごとに分け、部品は `parts.tsx` に置く |
 | `app/lib/speech.ts` | 英語の読み上げ |
 | `app/data/characters.ts` | アカウントのキャラクター |
@@ -194,7 +197,7 @@ npm run deploy            # 書き出して、Cloudflare に公開する
 
 中学生には、小学校で習わない漢字にだけふりがなを付けます。学年の判断には、小学校学習指導要領（平成29年告示）の学年別漢字配当表（`app/lib/kanji.ts`）を使っています。
 
-社会の豆知識とヒントは、2026年12月に資料と照合しました。多くは、ウェブ検索の結果に出た内容での確認です。出典と、確認した日の記録は、都道府県が [docs/trivia-sources.md](docs/trivia-sources.md)、山・川・平野が [docs/landforms-sources.md](docs/landforms-sources.md)、海・島・半島が [docs/seas-sources.md](docs/seas-sources.md)、地図記号が [docs/symbols-sources.md](docs/symbols-sources.md)、気候グラフが [docs/climate-sources.md](docs/climate-sources.md)、産業が [docs/industries-sources.md](docs/industries-sources.md) にあります。英単語は、語源などの一部だけを照合しました。くわしくは [docs/english-sources.md](docs/english-sources.md) にあります。ITワードの出典は [docs/it-sources.md](docs/it-sources.md) にあります。「日本一」や面積、生産量などは、年によって変わることもあります。
+社会の豆知識とヒントは、2026年12月に資料と照合しました。多くは、ウェブ検索の結果に出た内容での確認です。出典と、確認した日の記録は、都道府県が [docs/trivia-sources.md](docs/trivia-sources.md)、山・川・平野が [docs/landforms-sources.md](docs/landforms-sources.md)、海・島・半島が [docs/seas-sources.md](docs/seas-sources.md)、地図記号が [docs/symbols-sources.md](docs/symbols-sources.md)、気候グラフが [docs/climate-sources.md](docs/climate-sources.md)、産業が [docs/industries-sources.md](docs/industries-sources.md) にあります。英単語は、語源などの一部だけを照合しました。くわしくは [docs/english-sources.md](docs/english-sources.md) にあります。ITワードの出典は [docs/it-sources.md](docs/it-sources.md) に、「これ、どうする？」の出典は [docs/situations-sources.md](docs/situations-sources.md) にあります。「日本一」や面積、生産量などは、年によって変わることもあります。
 まちがいを見つけたら、Issue で教えてください。
 
 ## ライセンス

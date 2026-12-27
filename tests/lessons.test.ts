@@ -11,6 +11,7 @@ test("漢字には、すべてふりがながある", () => {
   for (const lesson of Object.values(LESSONS)) {
     const texts = [
       lesson.title,
+      lesson.short,
       lesson.about,
       lesson.everything,
       ...lesson.groups.map((g) => g.name),

@@ -1,0 +1,45 @@
+import type { ReactNode } from "react";
+import type { LessonId } from "../data/lessons";
+import mapData from "../data/map.json";
+
+/** 都道府県のアイコンにする県。アプリのアイコンと同じ愛知県 */
+const AICHI = mapData.shapes["23"];
+const [x1, y1, x2, y2] = AICHI.box;
+const scale = 66 / Math.max(x2 - x1, y2 - y1);
+
+/** 100×100 の中にかいた絵。背景の色は、地図の海や陸と同じ色を使う */
+const ICONS: Record<LessonId, { background: string; picture: ReactNode }> = {
+  prefectures: {
+    background: "var(--paper)",
+    picture: (
+      <path
+        fill="var(--ink)"
+        d={AICHI.silhouette}
+        transform={`translate(50 50) scale(${scale}) translate(${-(x1 + x2) / 2} ${-(y1 + y2) / 2})`}
+      />
+    ),
+  },
+  landforms: {
+    background: "var(--sea-line)",
+    picture: (
+      <>
+        <path className="line" fill="var(--relief-3)" d="M44 74 68 26l34 48z" />
+        <path className="line" fill="var(--paper)" d="m58 46 10-20 14 20-7 6-7-6-6 6z" />
+        <path className="line" fill="var(--relief-2)" d="M-4 78 28 38l32 40z" />
+        <path className="line" fill="var(--chara-green)" d="M-4 72q28-8 54 0t54 0v32H-4z" />
+        <path fill="none" stroke="var(--ink)" strokeWidth="17" d="M58 73q-26 7-9 15t-15 20" />
+        <path fill="none" stroke="var(--chara-blue)" strokeWidth="10" d="M58 73q-26 7-9 15t-15 20" />
+      </>
+    ),
+  },
+};
+
+/** スマホのアプリのような、角の丸い教材のアイコン */
+export function LessonIcon({ id }: { id: LessonId }) {
+  const { background, picture } = ICONS[id];
+  return (
+    <svg className="lesson-icon" viewBox="0 0 100 100" aria-hidden="true" style={{ background }}>
+      {picture}
+    </svg>
+  );
+}

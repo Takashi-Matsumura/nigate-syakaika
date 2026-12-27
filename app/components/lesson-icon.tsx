@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { LessonId } from "../data/lessons";
 import mapData from "../data/map.json";
+import { MapSymbol } from "./symbol-stage";
 
 /** 都道府県のアイコンにする県。アプリのアイコンと同じ愛知県 */
 const AICHI = mapData.shapes["23"];
@@ -40,6 +41,18 @@ const ICONS: Record<LessonId, { background: string; picture: ReactNode }> = {
         <path className="line" fill="var(--chara-green)" d="M30 50q4-6 12-6 6-16 22-12 12 3 15 18-9 7-17 1-8 7-16 1-8 5-16-2z" />
         <path className="line" fill="var(--sea-line)" d="M-6 66q9-9 18 0t18 0 18 0 18 0 18 0 18 0 18 0v40H-6z" />
         <path className="line" fill="none" d="M10 84q7-7 14 0t14 0M60 84q7-7 14 0t14 0" />
+      </>
+    ),
+  },
+  symbols: {
+    background: "var(--chara-orange)",
+    picture: (
+      <>
+        <path className="line" fill="var(--paper)" d="m12 24 25-8 26 8 25-8v60l-25 8-26-8-25 8z" />
+        <path className="line" fill="var(--lowland)" d="M37 16v60l26 8V24z" />
+        <g color="var(--ink)" transform="translate(27 26) scale(.46)">
+          <MapSymbol id={927} />
+        </g>
       </>
     ),
   },

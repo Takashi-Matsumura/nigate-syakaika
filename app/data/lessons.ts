@@ -1,6 +1,7 @@
 import { LANDFORMS, LANDFORM_KINDS } from "./landforms.ts";
 import { PREFECTURES, REGIONS, hintsFor } from "./prefectures.ts";
 import { SEAS, SEA_KINDS } from "./seas.ts";
+import { SYMBOLS, SYMBOL_KINDS } from "./symbols.ts";
 
 /** どの教材でも同じ形の問題にして、同じクイズの画面で出す */
 export type Question = {
@@ -22,7 +23,7 @@ export type Question = {
 /** 問題のまとまり。「私の地図」で、まとまりごとに色と数を出す */
 export type Group = { id: string; name: string; color: string };
 
-export type LessonId = "prefectures" | "landforms" | "seas";
+export type LessonId = "prefectures" | "landforms" | "seas" | "symbols";
 
 export type Lesson = {
   /** 記録の保存先の名前にもなるので、あとから変えない */
@@ -33,11 +34,17 @@ export type Lesson = {
   about: string;
   /** 全部見つけたときに「◯◯ 全部達成！」と出す */
   everything: string;
+  /** 見つけたものがならぶもの。「私の◯◯」「◯◯をリセットする？」と出す */
+  thing: string;
+  /** 答え合わせのときに出すひとこと */
+  look?: string;
   groups: Group[];
   questions: Question[];
   /** まとまりごとに練習できるか */
   practice: boolean;
 };
+
+const MAP = "{地図|ちず}";
 
 const OFFICE_KANA: Record<string, string> = {
   都: "とちょう",
@@ -48,6 +55,7 @@ const OFFICE_KANA: Record<string, string> = {
 
 const prefectures: Lesson = {
   id: "prefectures",
+  thing: MAP,
   title: "{都道府県|とどうふけん}シルエット",
   short: "{都道府県|とどうふけん}",
   about: "{形|かたち}を{見|み}て、{都道府県|とどうふけん}を{当|あ}てよう",
@@ -75,6 +83,7 @@ const placeHints = ({ place, feature, kana }: { place: string; feature: string; 
 
 const landforms: Lesson = {
   id: "landforms",
+  thing: MAP,
   title: "{山|やま}・{川|かわ}・{平野|へいや}",
   short: "{山|やま}・{川|かわ}・{平野|へいや}",
   about: "{地図|ちず}の{赤|あか}い{所|ところ}の{名前|なまえ}を{当|あ}てよう",
@@ -98,6 +107,7 @@ const landforms: Lesson = {
 
 const seas: Lesson = {
   id: "seas",
+  thing: MAP,
   title: "{海|うみ}・{島|しま}・{半島|はんとう}",
   short: "{海|うみ}・{島|しま}・{半島|はんとう}",
   about: "{地図|ちず}の{赤|あか}い{所|ところ}の{名前|なまえ}を{当|あ}てよう",
@@ -121,6 +131,33 @@ const seas: Lesson = {
   }),
 };
 
-export const LESSONS: Record<LessonId, Lesson> = { prefectures, landforms, seas };
+const symbols: Lesson = {
+  id: "symbols",
+  title: "{地図|ちず}{記号|きごう}",
+  short: "{地図|ちず}{記号|きごう}",
+  about: "{何|なん}の{記号|きごう}か、{当|あ}てよう",
+  everything: "{地図|ちず}{記号|きごう}",
+  thing: "{記号|きごう}",
+  look: "{記号|きごう}の{形|かたち}も、もう{一度|いちど}{見|み}ておこう。",
+  practice: true,
+  groups: SYMBOL_KINDS.map(({ id, name }) => ({ id, name, color: `var(--kind-${id})` })),
+  questions: SYMBOLS.map((symbol) => ({
+    id: symbol.id,
+    name: symbol.name,
+    kana: symbol.kana,
+    level: symbol.level,
+    group: symbol.kind,
+    ask: "これは、{何|なん}の{記号|きごう}？",
+    note: symbol.about,
+    hints: [
+      { label: "どんな{所|ところ}？", text: symbol.about },
+      { label: "{記号|きごう}の{形|かたち}", text: symbol.form },
+      { label: "{最初|さいしょ}の{文字|もじ}", text: `「${symbol.kana[0]}」から{始|はじ}まる` },
+    ],
+    trivia: symbol.trivia,
+  })),
+};
+
+export const LESSONS: Record<LessonId, Lesson> = { prefectures, landforms, seas, symbols };
 
 export const nameWithKana = ({ name, kana }: { name: string; kana: string }) => `{!${name}|${kana}}`;

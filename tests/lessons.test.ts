@@ -5,6 +5,8 @@ import { LANDFORMS } from "../app/data/landforms.ts";
 import { LESSONS } from "../app/data/lessons.ts";
 import seaData from "../app/data/seas.json" with { type: "json" };
 import { SEAS } from "../app/data/seas.ts";
+import { SYMBOL_SHAPES } from "../app/data/symbol-shapes.ts";
+import { SYMBOLS } from "../app/data/symbols.ts";
 import { pickNext } from "../app/lib/progress.ts";
 
 const plain = (text: string) => text.replace(/\{!?([^|{}]+)\|[^|{}]+\}/g, "$1");
@@ -16,6 +18,8 @@ test("漢字には、すべてふりがながある", () => {
       lesson.short,
       lesson.about,
       lesson.everything,
+      lesson.thing,
+      lesson.look ?? "",
       ...lesson.groups.map((g) => g.name),
       ...lesson.questions.flatMap((q) => [q.ask, q.lead ?? "", q.note, q.trivia, ...q.hints.flatMap((h) => [h.label, h.text])]),
     ];
@@ -26,16 +30,19 @@ test("漢字には、すべてふりがながある", () => {
   }
 });
 
-test("問題の番号は重ならず、地図の教材にはすべて形がある", () => {
+test("問題の番号は重ならず、地図や記号にはすべて形がある", () => {
   for (const { questions, groups } of Object.values(LESSONS)) {
     assert.equal(new Set(questions.map((q) => q.id)).size, questions.length);
     for (const q of questions) assert.ok(groups.some((g) => g.id === q.group));
   }
   assert.deepEqual(Object.keys(landformData.shapes).map(Number), LANDFORMS.map((f) => f.id));
   assert.deepEqual(Object.keys(seaData.shapes).map(Number), SEAS.map((s) => s.id));
+  assert.deepEqual(Object.keys(SYMBOL_SHAPES).map(Number), SYMBOLS.map((s) => s.id));
 });
 
-test("地図の教材の、初めの2つのヒントでは答えが分からない", () => {
+test("初めの2つのヒントでは答えが分からない", () => {
+  for (const { name, about, form } of SYMBOLS)
+    for (const hint of [about, form]) assert.ok(!plain(hint).includes(name.slice(0, 2)), `${name}: ${hint}`);
   for (const { name, place, feature } of [...LANDFORMS, ...SEAS]) {
     for (const hint of [place, feature]) assert.ok(!plain(hint).includes(name.slice(0, 2)), `${name}: ${hint}`);
   }

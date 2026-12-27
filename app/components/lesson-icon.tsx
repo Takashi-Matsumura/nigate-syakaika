@@ -56,6 +56,26 @@ const ICONS: Record<LessonId, { background: string; picture: ReactNode }> = {
       </>
     ),
   },
+  climate: {
+    background: "var(--paper)",
+    picture: (
+      <>
+        <path
+          fill="var(--graph-rain)"
+          d="M18 84V66h11v18zM36 84V52h11v32zM54 84V42h11v42zM72 84V60h11v24z"
+        />
+        <path className="line" fill="none" d="M10 84h80" />
+        <path
+          fill="none"
+          stroke="var(--graph-temperature)"
+          strokeWidth="7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M16 50 40 28l20-8 24 22"
+        />
+      </>
+    ),
+  },
 };
 
 /** スマホのアプリのような、角の丸い教材のアイコン */

@@ -1,3 +1,4 @@
+import { CLIMATES, CLIMATE_ZONES } from "./climate.ts";
 import { LANDFORMS, LANDFORM_KINDS } from "./landforms.ts";
 import { PREFECTURES, REGIONS, hintsFor } from "./prefectures.ts";
 import { SEAS, SEA_KINDS } from "./seas.ts";
@@ -23,7 +24,7 @@ export type Question = {
 /** 問題のまとまり。「私の地図」で、まとまりごとに色と数を出す */
 export type Group = { id: string; name: string; color: string };
 
-export type LessonId = "prefectures" | "landforms" | "seas" | "symbols";
+export type LessonId = "prefectures" | "landforms" | "seas" | "symbols" | "climate";
 
 export type Lesson = {
   /** 記録の保存先の名前にもなるので、あとから変えない */
@@ -158,6 +159,38 @@ const symbols: Lesson = {
   })),
 };
 
-export const LESSONS: Record<LessonId, Lesson> = { prefectures, landforms, seas, symbols };
+const climate: Lesson = {
+  id: "climate",
+  title: "{気候|きこう}グラフ",
+  short: "{気候|きこう}",
+  about: "グラフを{見|み}て、どこの{気候|きこう}か{当|あ}てよう",
+  everything: "{気候|きこう}グラフ",
+  thing: MAP,
+  look: "グラフの{形|かたち}も、もう{一度|いちど}{見|み}ておこう。",
+  // まとまりを選ぶと答えが分かってしまうので、いつもまぜて出す
+  practice: false,
+  groups: CLIMATE_ZONES.map(({ id, label }) => ({ id, name: label, color: `var(--climate-${id})` })),
+  questions: CLIMATES.map(({ id, zone: zoneId, level, town, prefecture, trivia }) => {
+    const zone = CLIMATE_ZONES.find((z) => z.id === zoneId)!;
+    return {
+      id,
+      name: zone.name,
+      kana: zone.kana,
+      level,
+      group: zoneId,
+      ask: "どこの{気候|きこう}のグラフ？",
+      lead: `${CLIMATE_ZONES.map(({ label }) => label).join("・")}のどれかな？`,
+      note: `${town}（${prefecture}）のグラフ`,
+      hints: [
+        { label: "グラフの{形|かたち}", text: zone.look },
+        { label: "その{理由|りゆう}", text: zone.reason },
+        { label: "{最初|さいしょ}の{文字|もじ}", text: `「${zone.kana[0]}」から{始|はじ}まる` },
+      ],
+      trivia,
+    };
+  }),
+};
+
+export const LESSONS: Record<LessonId, Lesson> = { prefectures, landforms, seas, symbols, climate };
 
 export const nameWithKana = ({ name, kana }: { name: string; kana: string }) => `{!${name}|${kana}}`;

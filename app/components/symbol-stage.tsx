@@ -53,7 +53,7 @@ export function SymbolStage({ lesson, question, questionKey, revealed, celebrate
 
   return (
     <svg
-      className="stage-svg symbol-card"
+      className="stage-svg question-card"
       data-revealed={revealed}
       viewBox="-20 -20 240 240"
       role="img"

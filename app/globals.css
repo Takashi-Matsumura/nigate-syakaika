@@ -449,7 +449,7 @@ body {
 
 /* 1回動いて、動き終わったところで止まる。押すと、また動く */
 @media (prefers-reduced-motion: no-preference) {
-  .it-scene[data-move="true"] :is(.it-move, .it-show, .it-turn) {
+  .it-scene[data-move="true"] :is(.it-move, .it-show, .it-hide, .it-turn, .it-lap) {
     animation: 5s var(--ease-in-out) backwards;
   }
 
@@ -461,9 +461,22 @@ body {
     animation-name: it-show;
   }
 
+  .it-scene[data-move="true"] .it-hide {
+    animation-name: it-hide;
+  }
+
   .it-scene[data-move="true"] .it-turn {
     animation-name: it-turn;
   }
+
+  .it-scene[data-move="true"] .it-lap {
+    animation-name: it-lap;
+    animation-duration: 3s;
+  }
+}
+
+.it-hide {
+  opacity: 0;
 }
 
 .it-turn {
@@ -496,6 +509,48 @@ body {
   12%,
   100% {
     opacity: 1;
+  }
+}
+
+@keyframes it-hide {
+  0%,
+  6% {
+    opacity: 1;
+  }
+
+  12%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes it-lap {
+  0% {
+    transform: translate(0, 0);
+  }
+
+  8%,
+  41%,
+  75% {
+    transform: translate(76px, 52px);
+  }
+
+  16%,
+  50%,
+  83% {
+    transform: translate(0, 88px);
+  }
+
+  25%,
+  58%,
+  91% {
+    transform: translate(-76px, 52px);
+  }
+
+  33%,
+  66%,
+  100% {
+    transform: translate(0, 0);
   }
 }
 

@@ -76,14 +76,15 @@ test("初めの2つのヒントでは答えが分からない", () => {
   }
 });
 
-test("ITワードは、どの学年にも全部出て、種類ごとに2問以上ある", () => {
-  for (const grade of [1, 9]) {
+test("ITワードは、小学生に24問、中学生に32問を、種類ごとに同じ数だけ出す", () => {
+  for (const [grade, each] of [[1, 6], [6, 6], [7, 8], [9, 8]]) {
     const it = subjectsFor(grade).find(({ id }) => id === "it")!.lessons[0];
-    assert.equal(it.questions.length, IT_WORDS.length);
-    for (const { id } of it.groups) assert.ok(it.questions.filter((q) => q.group === id).length >= 2);
+    assert.equal(it.questions.length, each * 4);
+    for (const { id } of it.groups) assert.equal(it.questions.filter((q) => q.group === id).length, each);
   }
-  // 漢字の言葉にだけ、読みがいる
-  for (const { name, kana } of IT_WORDS) assert.equal(Boolean(kana), /\p{Script=Han}/u.test(name), name);
+  // 漢字やアルファベットの言葉にだけ、読みがいる
+  for (const { name, kana } of IT_WORDS) assert.equal(Boolean(kana), /[\p{Script=Han}A-Za-z]/u.test(name), name);
+  for (const q of LESSONS.it.questions) assert.match(q.hints[2].text, /^「[ぁ-んァ-ヶA-Z]」/, q.name);
 });
 
 test("フラッシュは、新しい単語に会ったことのある単語をまぜ、2周する", () => {

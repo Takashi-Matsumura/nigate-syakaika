@@ -38,11 +38,12 @@ export function ItStage({ lesson, questions, question, questionKey, revealed, ce
       <svg className="stage-svg question-card" data-revealed={revealed} viewBox="-20 -20 240 240" aria-hidden="true">
         <g key={questionKey} className="silhouette-in">
           <rect className="symbol-cell" data-done="true" width={200} height={200} rx={28} />
-          <g transform="translate(10 12) scale(.9)">
+          {/* 動き始めの物が、カードの外に見えないように切り取る */}
+          <svg x={3} y={5} width={194} height={155} viewBox="-8 -8 216 172">
             <g key={`${revealed}-${replay}`} className="silhouette-in">
               <ItScene id={question.id} real={revealed} move />
             </g>
-          </g>
+          </svg>
           <text className="listen-label" x={100} y={184} textAnchor="middle">
             もういちどみる
           </text>

@@ -1,5 +1,6 @@
 import { LANDFORMS, LANDFORM_KINDS } from "./landforms.ts";
 import { PREFECTURES, REGIONS, hintsFor } from "./prefectures.ts";
+import { SEAS, SEA_KINDS } from "./seas.ts";
 
 /** どの教材でも同じ形の問題にして、同じクイズの画面で出す */
 export type Question = {
@@ -21,7 +22,7 @@ export type Question = {
 /** 問題のまとまり。「私の地図」で、まとまりごとに色と数を出す */
 export type Group = { id: string; name: string; color: string };
 
-export type LessonId = "prefectures" | "landforms";
+export type LessonId = "prefectures" | "landforms" | "seas";
 
 export type Lesson = {
   /** 記録の保存先の名前にもなるので、あとから変えない */
@@ -66,6 +67,12 @@ const prefectures: Lesson = {
   })),
 };
 
+const placeHints = ({ place, feature, kana }: { place: string; feature: string; kana: string }) => [
+  { label: "{場所|ばしょ}", text: place },
+  { label: "とくちょう", text: feature },
+  { label: "{最初|さいしょ}の{文字|もじ}", text: `「${kana[0]}」から{始|はじ}まる` },
+];
+
 const landforms: Lesson = {
   id: "landforms",
   title: "{山|やま}・{川|かわ}・{平野|へいや}",
@@ -84,15 +91,36 @@ const landforms: Lesson = {
     // 範囲を決めた公的なデータがないため、形はおおよそのもの
     lead: form.kind === "river" ? undefined : "{赤|あか}い{所|ところ}は、およその{場所|ばしょ}だよ。",
     note: form.where ?? form.place,
-    hints: [
-      { label: "{場所|ばしょ}", text: form.place },
-      { label: "とくちょう", text: form.feature },
-      { label: "{最初|さいしょ}の{文字|もじ}", text: `「${form.kana[0]}」から{始|はじ}まる` },
-    ],
+    hints: placeHints(form),
     trivia: form.trivia,
   })),
 };
 
-export const LESSONS: Record<LessonId, Lesson> = { prefectures, landforms };
+const seas: Lesson = {
+  id: "seas",
+  title: "{海|うみ}・{島|しま}・{半島|はんとう}",
+  short: "{海|うみ}・{島|しま}・{半島|はんとう}",
+  about: "{地図|ちず}の{赤|あか}い{所|ところ}の{名前|なまえ}を{当|あ}てよう",
+  everything: "{海|うみ}・{島|しま}・{半島|はんとう}",
+  practice: true,
+  groups: SEA_KINDS.map(({ id, name }) => ({ id, name, color: `var(--kind-${id})` })),
+  questions: SEAS.map((place) => {
+    const kind = SEA_KINDS.find(({ id }) => id === place.kind)!;
+    return {
+      id: place.id,
+      name: place.name,
+      kana: place.kana,
+      level: place.level,
+      group: place.kind,
+      ask: kind.ask,
+      lead: kind.lead,
+      note: place.where ?? place.place,
+      hints: placeHints(place),
+      trivia: place.trivia,
+    };
+  }),
+};
+
+export const LESSONS: Record<LessonId, Lesson> = { prefectures, landforms, seas };
 
 export const nameWithKana = ({ name, kana }: { name: string; kana: string }) => `{!${name}|${kana}}`;

@@ -32,6 +32,17 @@ const ICONS: Record<LessonId, { background: string; picture: ReactNode }> = {
       </>
     ),
   },
+  seas: {
+    background: "var(--chara-blue)",
+    picture: (
+      <>
+        <path className="line" fill="var(--relief-0)" d="M22 66q4-20 20-22 6-16 22-12 18 4 16 34z" />
+        <path className="line" fill="var(--chara-green)" d="M30 50q4-6 12-6 6-16 22-12 12 3 15 18-9 7-17 1-8 7-16 1-8 5-16-2z" />
+        <path className="line" fill="var(--sea-line)" d="M-6 66q9-9 18 0t18 0 18 0 18 0 18 0 18 0 18 0v40H-6z" />
+        <path className="line" fill="none" d="M10 84q7-7 14 0t14 0M60 84q7-7 14 0t14 0" />
+      </>
+    ),
+  },
 };
 
 /** スマホのアプリのような、角の丸い教材のアイコン */

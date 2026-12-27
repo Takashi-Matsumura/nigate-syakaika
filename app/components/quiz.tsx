@@ -12,8 +12,9 @@ import { Avatar } from "./avatar";
 import { Furigana, plainText } from "./furigana";
 import { JapanStage } from "./japan-stage";
 import { LandformStage } from "./landform-stage";
+import { SeaStage } from "./sea-stage";
 
-const STAGES = { prefectures: JapanStage, landforms: LandformStage };
+const STAGES = { prefectures: JapanStage, landforms: LandformStage, seas: SeaStage };
 
 type Phase = "asking" | "revealed" | "known" | "unknown";
 
@@ -160,7 +161,7 @@ export function Quiz({ lesson, group, player, initialProgress, onSave, onExit }:
   }, []);
 
   return (
-    <main className="game" data-map={mapOpen}>
+    <main className="game" data-map={mapOpen} data-lesson={lesson.id}>
       <section className="stage" aria-label="もんだい">
         <Stage
           lesson={lesson}

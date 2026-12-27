@@ -98,14 +98,17 @@ npm run deploy            # 書き出して、Cloudflare に公開する
 | `app/data/lessons.ts` | 教材の一覧。どの教材も同じ形の問題にそろえる |
 | `app/data/prefectures.ts` | 県名、ヒント、豆知識 |
 | `app/data/landforms.ts` | 山・川・平野などの名前、ヒント、豆知識 |
+| `app/data/seas.ts` | 海・島・半島・湾などの名前、ヒント、豆知識 |
 | `app/data/characters.ts` | アカウントのキャラクター |
 | `app/data/map.json` | 地図とシルエットの形（生成したファイル） |
 | `app/data/landforms.json` | 地形図の色分けと、川や山などの形（生成したファイル） |
+| `app/data/seas.json` | はしの島まで入る地図と、海や島などの形（生成したファイル） |
 | `app/lib/profile.ts` | 登録した内容とパスキーの保存 |
 | `app/lib/progress.ts` | 進み具合の保存、出題順 |
 | `app/lib/kanji.ts` | 学年ごとの漢字 |
 | `scripts/build-map.mjs` | `map.json` を作り直すスクリプト（手順はファイルの先頭） |
 | `scripts/build-landforms.mjs` | `landforms.json` を作り直すスクリプト（手順はファイルの先頭） |
+| `scripts/build-seas.mjs` | `seas.json` を作り直すスクリプト（手順はファイルの先頭） |
 
 ## データの出典
 
@@ -124,7 +127,7 @@ npm run deploy            # 書き出して、Cloudflare に公開する
 
 学年の判断には、小学校学習指導要領（平成29年告示）の学年別漢字配当表（`app/lib/kanji.ts`）を使っています。
 
-豆知識とヒントは、2026年12月に資料と照合しました。多くは、ウェブ検索の結果に出た内容での確認です。出典と、確認した日の記録は、都道府県が [docs/trivia-sources.md](docs/trivia-sources.md)、山・川・平野が [docs/landforms-sources.md](docs/landforms-sources.md) にあります。「日本一」や面積、生産量などは、年によって変わることもあります。
+豆知識とヒントは、2026年12月に資料と照合しました。多くは、ウェブ検索の結果に出た内容での確認です。出典と、確認した日の記録は、都道府県が [docs/trivia-sources.md](docs/trivia-sources.md)、山・川・平野が [docs/landforms-sources.md](docs/landforms-sources.md)、海・島・半島が [docs/seas-sources.md](docs/seas-sources.md) にあります。「日本一」や面積、生産量などは、年によって変わることもあります。
 まちがいを見つけたら、Issue で教えてください。
 
 ## ライセンス
@@ -134,7 +137,7 @@ npm run deploy            # 書き出して、Cloudflare に公開する
 
 | 素材 | 使っている場所 | 条件 |
 |---|---|---|
-| [地球地図日本](https://www.gsi.go.jp/kankyochiri/gm_jpn.html)（国土地理院） | `app/data/map.json`、`app/data/landforms.json`、`app/icon.svg` | [国土地理院コンテンツ利用規約](https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html)（公共データ利用規約 第1.0版）。出典と、加工したことの記載が必要 |
+| [地球地図日本](https://www.gsi.go.jp/kankyochiri/gm_jpn.html)（国土地理院） | `app/data/map.json`、`app/data/landforms.json`、`app/data/seas.json`、`app/icon.svg` | [国土地理院コンテンツ利用規約](https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html)（公共データ利用規約 第1.0版）。出典と、加工したことの記載が必要 |
 | [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) | `app/data/map.json` の琵琶湖 | パブリックドメイン |
 | [Zen Maru Gothic](https://github.com/googlefonts/zen-marugothic) | 画面の文字（ビルド時に取得。リポジトリには含まない） | SIL Open Font License 1.1 |
 

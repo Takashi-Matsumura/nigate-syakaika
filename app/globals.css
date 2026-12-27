@@ -34,6 +34,10 @@
   --kind-mountain: oklch(52% 0.12 50);
   --kind-plain: oklch(62% 0.16 145);
   --kind-basin: oklch(56% 0.18 310);
+  --kind-sea: oklch(52% 0.17 255);
+  --kind-island: oklch(62% 0.16 50);
+  --kind-peninsula: oklch(56% 0.18 310);
+  --kind-bay: oklch(58% 0.12 185);
 
   --chara-green: oklch(74% 0.13 160);
   --chara-blue: oklch(72% 0.12 255);
@@ -218,12 +222,47 @@ body {
   stroke-width: 6;
 }
 
+/* 海の形は、辺がおよその線なので、ふちどらない */
+:is(.found, .target)[data-water="true"] {
+  stroke: none;
+}
+
+.regions li > span {
+  white-space: nowrap;
+}
+
+.coastline {
+  stroke: var(--coast);
+  stroke-width: 1;
+}
+
+/* 小さな島やせまい海峡の場所を示す、大きさの変わらない丸 */
+:is(.found, .target).halo {
+  fill: none;
+  stroke-width: 26;
+  stroke-opacity: 0.45;
+}
+
+.found.halo {
+  stroke-width: 12;
+}
+
 /* 答えは、海が広くあいている右下に出す */
 .answer {
   position: absolute;
   right: 4%;
   bottom: 5%;
   text-align: center;
+}
+
+/* 南東のはしの島まで入る地図では、左上があいている */
+.game[data-lesson="seas"] .answer {
+  inset: 5% auto auto 4%;
+}
+
+.game[data-lesson="seas"] .answer-capital {
+  max-width: 11em;
+  margin-inline: auto;
 }
 
 .answer-kana,
@@ -1240,6 +1279,10 @@ kbd {
     bottom: 10px;
   }
 
+  .game[data-lesson="seas"] .answer {
+    inset: 10px auto auto 12px;
+  }
+
   .answer-name {
     font-size: clamp(2rem, 9.5vw, 3.5rem);
   }
@@ -1330,6 +1373,17 @@ kbd {
     display: block;
     grid-row: 5;
     padding: 0 16px 12px;
+  }
+}
+
+/* はばのせまいスマホでは、答えが地図にかからないように小さくする */
+@media (max-width: 374px) {
+  .game[data-lesson="seas"] .answer-name {
+    font-size: 1.5rem;
+  }
+
+  .game[data-lesson="seas"] .answer-capital {
+    font-size: 0.75rem;
   }
 }
 

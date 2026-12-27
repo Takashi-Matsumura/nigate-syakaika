@@ -1,6 +1,7 @@
 import { type Lesson, SUBJECTS, type Subject } from "../data/lessons";
 import type { Profile } from "../lib/profile";
 import { loadProgress } from "../lib/progress";
+import { useCanSpeak } from "../lib/speech";
 import { Avatar } from "./avatar";
 import { Furigana } from "./furigana";
 import { LessonIcon } from "./lesson-icon";
@@ -24,6 +25,8 @@ const Count = ({ found, total }: { found: number; total: number }) => (
 
 /** 教材のアイコンがならぶ画面 */
 export function LessonHome({ player, subject, onSubject, onSelect, onBack }: HomeProps) {
+  const canSpeak = useCanSpeak();
+  const lessons = subject.lessons.filter(({ sound }) => !sound || canSpeak);
   return (
     <main className="lesson-select">
       <header>
@@ -52,7 +55,7 @@ export function LessonHome({ player, subject, onSubject, onSelect, onBack }: Hom
       )}
 
       <ul className="lesson-grid">
-        {subject.lessons.map((lesson) => (
+        {lessons.map((lesson) => (
           <li key={lesson.id}>
             <button type="button" className="lesson-app" onClick={() => onSelect(lesson)}>
               <LessonIcon id={lesson.id} />
@@ -64,6 +67,11 @@ export function LessonHome({ player, subject, onSubject, onSelect, onBack }: Hom
           </li>
         ))}
       </ul>
+      {lessons.length < subject.lessons.length && (
+        <p>
+          <Furigana text="{英語|えいご}の{声|こえ}が{見|み}つからないので、{音|おと}を{聞|き}く{教材|きょうざい}は{使|つか}えないよ。おうちの{人|ひと}に{聞|き}いてね。" />
+        </p>
+      )}
 
       <button type="button" className="btn btn-quiet" onClick={onBack}>
         タイトルにもどる

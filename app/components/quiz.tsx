@@ -16,12 +16,20 @@ import { JapanStage } from "./japan-stage";
 import { LandformStage } from "./landform-stage";
 import { SeaStage } from "./sea-stage";
 import { SymbolStage } from "./symbol-stage";
+import { WordStage } from "./word-stage";
+import { speak } from "../lib/speech";
 
-const STAGES = { prefectures: JapanStage, landforms: LandformStage, seas: SeaStage, symbols: SymbolStage, climate: ClimateStage, industries: IndustryStage };
+const STAGES = { prefectures: JapanStage, landforms: LandformStage, seas: SeaStage, symbols: SymbolStage, climate: ClimateStage, industries: IndustryStage, words: WordStage };
 
 type Phase = "asking" | "revealed" | "known" | "unknown";
 
 export function Footer({ lessonId }: { lessonId?: LessonId }) {
+  if (lessonId === "words")
+    return (
+      <footer>
+        <small className="copyright">© 2026 Takashi Matsumura</small>
+      </footer>
+    );
   if (lessonId === "symbols")
     return (
       <footer>
@@ -170,6 +178,7 @@ export function Quiz({ lesson, group, player, initialProgress, onSave, onExit }:
       return;
     }
     if (key === "m") setMapOpen(true);
+    else if (lesson.sound && key === "s") speak(question.name);
     else if (phase === "asking" && key === "h") showHint();
     else if (phase === "asking" && go) reveal();
     else if (phase === "revealed" && key === "1") judge(true);
@@ -203,7 +212,7 @@ export function Quiz({ lesson, group, player, initialProgress, onSave, onExit }:
         <div aria-live="polite">
           {!mapOpen && phase !== "asking" && (
             <div className="answer" key={turn}>
-              <p className="answer-kana">{question.kana}</p>
+              {question.kana && <p className="answer-kana">{question.kana}</p>}
               <p className="answer-name" aria-label={question.name}>
                 {[...question.name].map((char, i) => (
                   <span key={i} aria-hidden="true" style={{ animationDelay: `${900 + i * 130}ms` }}>

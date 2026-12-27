@@ -9,6 +9,7 @@ import seaData from "../app/data/seas.json" with { type: "json" };
 import { SEAS } from "../app/data/seas.ts";
 import { SYMBOL_SHAPES } from "../app/data/symbol-shapes.ts";
 import { SYMBOLS } from "../app/data/symbols.ts";
+import { WORDS } from "../app/data/words.ts";
 import { pickNext } from "../app/lib/progress.ts";
 
 const plain = (text: string) => text.replace(/\{!?([^|{}]+)\|[^|{}]+\}/g, "$1");
@@ -55,6 +56,16 @@ test("初めの2つのヒントでは答えが分からない", () => {
     for (const hint of [about, form]) assert.ok(!plain(hint).includes(name.slice(0, 2)), `${name}: ${hint}`);
   for (const { name, place, feature } of [...LANDFORMS, ...SEAS, ...INDUSTRIES]) {
     for (const hint of [place, feature]) assert.ok(!plain(hint).includes(name.slice(0, 2)), `${name}: ${hint}`);
+  }
+});
+
+test("英単語は重ならず、最初のヒントに答えがない", () => {
+  assert.equal(new Set(WORDS.map((w) => w.word)).size, WORDS.length);
+  for (const { word, meaning, about, trivia } of WORDS) {
+    assert.match(word, /^[a-z]+( [a-z]+)?$/);
+    assert.ok(!plain(about).includes(plain(meaning)), `${word}: ${about}`);
+    assert.doesNotMatch(about, new RegExp(`\\b${word}\\b`), word);
+    assert.ok(trivia);
   }
 });
 

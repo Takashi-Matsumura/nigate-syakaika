@@ -15,19 +15,20 @@ import { IndustryStage } from "./industry-stage";
 import { JapanStage } from "./japan-stage";
 import { LandformStage } from "./landform-stage";
 import { SeaStage } from "./sea-stage";
+import { SpeakStage } from "./speak-stage";
 import { SymbolStage } from "./symbol-stage";
 import { WordStage } from "./word-stage";
 import { speak } from "../lib/speech";
 
-const STAGES = { prefectures: JapanStage, landforms: LandformStage, seas: SeaStage, symbols: SymbolStage, climate: ClimateStage, industries: IndustryStage, words: WordStage };
+const STAGES = { prefectures: JapanStage, landforms: LandformStage, seas: SeaStage, symbols: SymbolStage, climate: ClimateStage, industries: IndustryStage, words: WordStage, speak: SpeakStage };
 
 type Phase = "asking" | "revealed" | "known" | "unknown";
 
 export function Footer({ lessonId }: { lessonId?: LessonId }) {
-  if (lessonId === "words" || lessonId === "flash")
+  if (lessonId === "words" || lessonId === "flash" || lessonId === "speak")
     return (
       <footer>
-        {lessonId === "flash" && (
+        {lessonId !== "words" && (
           <>
             単語：
             <a href="https://www.cefr-j.org/download.html" target="_blank" rel="noreferrer">
@@ -188,7 +189,8 @@ export function Quiz({ lesson, group, player, initialProgress, onSave, onExit }:
       return;
     }
     if (key === "m") setMapOpen(true);
-    else if (lesson.sound && key === "s") speak(question.name, grade);
+    // 日本語を見て答える問題では、答えを見るまで音を出さない
+    else if (lesson.sound && key === "s" && !(question.prompt && phase === "asking")) speak(question.name, grade);
     else if (phase === "asking" && key === "h") showHint();
     else if (phase === "asking" && go) reveal();
     else if (phase === "revealed" && key === "1") judge(true);
@@ -224,8 +226,8 @@ export function Quiz({ lesson, group, player, initialProgress, onSave, onExit }:
           {!mapOpen && phase !== "asking" && (
             <div className="answer" key={turn}>
               {question.kana && <p className="answer-kana">{question.kana}</p>}
-              <p className="answer-name" aria-label={question.name}>
-                {[...question.name].map((char, i) => (
+              <p className="answer-name" aria-label={question.name} data-sentence={question.sentence}>
+                {(question.sentence ? question.name.split(/(?<= )/) : [...question.name]).map((char, i) => (
                   <span key={i} aria-hidden="true" style={{ animationDelay: `${900 + i * 130}ms` }}>
                     {char}
                   </span>
@@ -358,7 +360,7 @@ export function Quiz({ lesson, group, player, initialProgress, onSave, onExit }:
             </p>
             <div className="actions">
               <button type="button" className="btn btn-main" onClick={() => judge(true)}>
-                <Furigana text="{分|わ}かった！" /> <kbd>1</kbd>
+                <Furigana text={question.prompt ? "{言|い}えた！" : "{分|わ}かった！"} /> <kbd>1</kbd>
               </button>
               <button type="button" className="btn btn-soft" onClick={() => judge(false)}>
                 まだ <kbd>2</kbd>
@@ -380,7 +382,7 @@ export function Quiz({ lesson, group, player, initialProgress, onSave, onExit }:
             </h2>
             <div className="trivia">
               <h3>
-                <Furigana text={`${nameWithKana(question)}の${question.example ? "{使|つか}い{方|かた}" : "{豆知識|まめちしき}"}`} />
+                <Furigana text={question.sentence ? "もう{一度|いちど}{言|い}ってみよう" : `${nameWithKana(question)}の${question.example ? "{使|つか}い{方|かた}" : "{豆知識|まめちしき}"}`} />
               </h3>
               {question.example && (
                 <button type="button" className="say" lang="en" onClick={() => speak(question.example!, grade)}>

@@ -4,7 +4,7 @@ import { CLIMATES, CLIMATE_ZONES } from "../app/data/climate.ts";
 import { INDUSTRIES } from "../app/data/industries.ts";
 import landformData from "../app/data/landforms.json" with { type: "json" };
 import { LANDFORMS } from "../app/data/landforms.ts";
-import { LESSONS, SUBJECTS, metFirst, subjectsFor } from "../app/data/lessons.ts";
+import { LESSONS, SENTENCE_ID, SUBJECTS, heardFirst, metFirst, subjectsFor } from "../app/data/lessons.ts";
 import seaData from "../app/data/seas.json" with { type: "json" };
 import { SEAS } from "../app/data/seas.ts";
 import { SYMBOL_SHAPES } from "../app/data/symbol-shapes.ts";
@@ -28,7 +28,7 @@ test("漢字には、すべてふりがながある", () => {
       lesson.thing,
       lesson.look ?? "",
       ...lesson.groups.map((g) => g.name),
-      ...lesson.questions.flatMap((q) => [q.ask, q.lead ?? "", q.note, q.trivia, ...q.hints.flatMap((h) => [h.label, h.text])]),
+      ...lesson.questions.flatMap((q) => [q.ask, q.prompt ?? "", q.lead ?? "", q.note, q.trivia, ...q.hints.flatMap((h) => [h.label, h.text])]),
     ];
     for (const text of texts) {
       const rest = text.replace(/\{!?[^|{}]+\|[ぁ-んァ-ヶー]+\}/g, "");
@@ -45,8 +45,8 @@ test("フラッシュと中学の単語は中学生にだけ、先頭に出る�
   for (const grade of [1, 6, 7, 9]) {
     const [social, english] = subjectsFor(grade);
     assert.deepEqual(social.lessons.map((l) => l.questions), SUBJECTS[0].lessons.map((l) => l.questions));
-    assert.deepEqual(english.lessons.map((l) => l.id), grade > 6 ? ["flash", "words"] : ["words"]);
-    const { groups, questions } = english.lessons.at(-1)!;
+    assert.deepEqual(english.lessons.map((l) => l.id), grade > 6 ? ["flash", "words", "speak"] : ["words"]);
+    const { groups, questions } = english.lessons.find((l) => l.id === "words")!;
     assert.equal(groups.some((g) => g.id === "phrase"), grade > 6);
     assert.equal(groups[0].id, grade > 6 ? "verb" : "animal");
     assert.equal(questions.length, grade > 6 ? 60 + FLASH_WORDS.length : 60);
@@ -106,6 +106,25 @@ test("聞き取りは、フラッシュで出会った単語を先に出す", ()
   assert.deepEqual(junior.filter((q) => q.level === 1).map((q) => q.id), [505, 1401]);
   assert.equal(metFirst(LESSONS.seas, seen), LESSONS.seas);
   for (const q of junior) assert.match(q.hints[2].text, /^「[ぁ-んァ-ヶ]」/, q.name);
+});
+
+test("英語で言う問題は、最初のヒントに答えがなく、同じ意味の言葉も見分けられる", () => {
+  const { questions } = LESSONS.speak;
+  const spoken = questions.filter((q) => !q.sentence);
+  assert.deepEqual(spoken.map((q) => q.id), FLASH_WORDS.map((w) => w.id));
+  for (const { name, hints } of spoken) {
+    assert.doesNotMatch(hints[0].text, new RegExp(`\\b${name.replace(/^be /, "")}\\b`, "i"), name);
+    assert.ok(FLASH_WORDS.find((w) => w.word === name)!.example ? hints[0].text.includes("＿＿＿") : hints[0].text);
+  }
+  assert.equal(spoken.find((q) => q.name === "be good at")!.hints[1].text, "b• g••• a•");
+  assert.equal(new Set(spoken.map((q) => `${q.prompt}/${q.hints[0].text}`)).size, spoken.length);
+  for (const q of questions) assert.ok(q.prompt && q.trivia, q.name);
+});
+
+test("英語で言う問題は、聞いて分かった単語と、言えた単語の例文を先に出す", () => {
+  const { questions } = heardFirst(LESSONS.speak, [505, 1001], [1406]);
+  assert.deepEqual(questions.filter((q) => q.level === 1).map((q) => q.id), [505, 1001, 1406 + SENTENCE_ID]);
+  assert.ok(questions.every((q) => q.level === 1 || q.level === (q.sentence ? 3 : 2)));
 });
 
 test("英単語は重ならず、最初のヒントに答えがない", () => {

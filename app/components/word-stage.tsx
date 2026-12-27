@@ -27,8 +27,8 @@ export function WordStage({ lesson, questions, question, questionKey, revealed, 
   if (!question || !word)
     return (
       <ul className="word-table" aria-label={`英単語の表。${collected.length}この単語が見えている`}>
-        {lesson.groups.flatMap((g) => questions.filter((q) => q.group === g.id)).map(({ id, name, group }) => (
-          <li key={id}>
+        {lesson.groups.flatMap((g) => questions.filter((q) => q.group === g.id)).map(({ id, name, group, sentence }) => (
+          <li key={id} data-sentence={sentence}>
             {collected.includes(id) ? (
               <button
                 type="button"

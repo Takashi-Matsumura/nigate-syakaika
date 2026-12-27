@@ -16,12 +16,13 @@ import { ItStage } from "./it-stage";
 import { JapanStage } from "./japan-stage";
 import { LandformStage } from "./landform-stage";
 import { SeaStage } from "./sea-stage";
+import { SituationStage } from "./situation-stage";
 import { SpeakStage } from "./speak-stage";
 import { SymbolStage } from "./symbol-stage";
 import { WordStage } from "./word-stage";
 import { speak } from "../lib/speech";
 
-const STAGES = { prefectures: JapanStage, landforms: LandformStage, seas: SeaStage, symbols: SymbolStage, climate: ClimateStage, industries: IndustryStage, words: WordStage, speak: SpeakStage, it: ItStage };
+const STAGES = { prefectures: JapanStage, landforms: LandformStage, seas: SeaStage, symbols: SymbolStage, climate: ClimateStage, industries: IndustryStage, words: WordStage, speak: SpeakStage, it: ItStage, situations: SituationStage };
 
 type Phase = "asking" | "revealed" | "known" | "unknown";
 
@@ -41,7 +42,7 @@ export function Footer({ lessonId }: { lessonId?: LessonId }) {
         <small className="copyright">© 2026 Takashi Matsumura</small>
       </footer>
     );
-  if (lessonId === "it")
+  if (lessonId === "it" || lessonId === "situations")
     return (
       <footer>
         <small className="copyright">© 2026 Takashi Matsumura</small>
@@ -360,14 +361,14 @@ export function Quiz({ lesson, group, player, initialProgress, onSave, onExit }:
         ) : phase === "revealed" ? (
           <div className="panel-body" key="revealed" data-pair="true">
             <h2>
-              <Furigana text="{答|こた}えは{合|あ}っていた？" />
+              <Furigana text={lesson.talk?.check ?? "{答|こた}えは{合|あ}っていた？"} />
             </h2>
             <p>
               <Furigana text={lesson.look ?? "{地図|ちず}のどこにあるかも、{見|み}ておこう。"} />
             </p>
             <div className="actions">
               <button type="button" className="btn btn-main" onClick={() => judge(true)}>
-                <Furigana text={question.prompt ? "{言|い}えた！" : "{分|わ}かった！"} /> <kbd>1</kbd>
+                <Furigana text={lesson.talk?.yes ?? (question.prompt ? "{言|い}えた！" : "{分|わ}かった！")} /> <kbd>1</kbd>
               </button>
               <button type="button" className="btn btn-soft" onClick={() => judge(false)}>
                 まだ <kbd>2</kbd>
@@ -389,7 +390,7 @@ export function Quiz({ lesson, group, player, initialProgress, onSave, onExit }:
             </h2>
             <div className="trivia">
               <h3>
-                <Furigana text={question.sentence ? "もう{一度|いちど}{言|い}ってみよう" : `${nameWithKana(question)}の${question.example ? "{使|つか}い{方|かた}" : "{豆知識|まめちしき}"}`} />
+                <Furigana text={lesson.talk?.recap ?? (question.sentence ? "もう{一度|いちど}{言|い}ってみよう" : `${nameWithKana(question)}の${question.example ? "{使|つか}い{方|かた}" : "{豆知識|まめちしき}"}`)} />
               </h3>
               {question.example && (
                 <button type="button" className="say" lang="en" onClick={() => speak(question.example!, grade)}>

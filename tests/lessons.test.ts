@@ -8,6 +8,8 @@ import { LANDFORMS } from "../app/data/landforms.ts";
 import { LESSONS, SENTENCE_ID, SUBJECTS, heardFirst, metFirst, subjectsFor } from "../app/data/lessons.ts";
 import seaData from "../app/data/seas.json" with { type: "json" };
 import { SEAS } from "../app/data/seas.ts";
+import { SITUATIONS } from "../app/data/situations.ts";
+import { canRead } from "../app/lib/kanji.ts";
 import { SYMBOL_SHAPES } from "../app/data/symbol-shapes.ts";
 import { SYMBOLS } from "../app/data/symbols.ts";
 import { FLASH_WORDS } from "../app/data/flash.ts";
@@ -85,6 +87,28 @@ test("ITワードは、小学生に24問、中学生に32問を、種類ごと�
   // 漢字やアルファベットの言葉にだけ、読みがいる
   for (const { name, kana } of IT_WORDS) assert.equal(Boolean(kana), /[\p{Script=Han}A-Za-z]/u.test(name), name);
   for (const q of LESSONS.it.questions) assert.match(q.hints[2].text, /^「[ぁ-んァ-ヶA-Z]」/, q.name);
+});
+
+test("「これ、どうする？」は、小学生に16問、中学生に20問を、種類ごとに同じ数だけ出す", () => {
+  for (const [grade, each] of [[1, 4], [6, 4], [7, 5]]) {
+    const { groups, questions } = subjectsFor(grade).find(({ id }) => id === "it")!.lessons[1];
+    assert.equal(questions.length, each * 4);
+    for (const { id } of groups) assert.equal(questions.filter((q) => q.group === id).length, each);
+  }
+});
+
+test("「これ、どうする？」の画面は、漢字に読みがあり、気をつける所にだけ印がある", () => {
+  for (const { title, screen, safe, action, look, think } of SITUATIONS) {
+    const text = [screen.from, ...screen.lines, screen.button ?? ""].join("\n");
+    assert.doesNotMatch(`${title}${text}`.replace(/\{!?[^|{}]+\|[ぁ-んァ-ヶー]+\}/g, ""), /[\p{Script=Han}{}|]/u, title);
+    assert.doesNotMatch(text.replace(/\[[^[\]]+\]/g, ""), /[[\]]/, title);
+    assert.equal(/\[/.test(text), !safe, title);
+    // 答えにはふりがなをつけないので、1年生でも読める漢字だけにする
+    assert.ok(canRead(action, 1), action);
+    for (const hint of [look, think]) assert.ok(!plain(hint).includes(action.split(" ")[0]), action);
+  }
+  // ふつうの画面もまぜて、全部をうたがう練習にしない
+  assert.equal(SITUATIONS.filter((s) => s.safe).length, 3);
 });
 
 test("フラッシュは、新しい単語に会ったことのある単語をまぜ、2周する", () => {

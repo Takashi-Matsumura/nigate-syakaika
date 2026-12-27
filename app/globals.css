@@ -55,6 +55,10 @@
   --kind-time: oklch(62% 0.16 145);
   --kind-phrase: oklch(56% 0.18 310);
   --kind-sentence: oklch(58% 0.12 185);
+  --kind-message: oklch(52% 0.17 255);
+  --kind-sns: oklch(55% 0.18 25);
+  --kind-game: oklch(56% 0.18 310);
+  --kind-rumor: oklch(58% 0.12 185);
   --kind-inside: oklch(52% 0.17 255);
   --kind-net: oklch(58% 0.12 185);
   --kind-safety: oklch(55% 0.18 25);
@@ -566,6 +570,182 @@ body {
   }
 }
 
+/* ふりがなのある長い文でも、ヒントが右へはみ出さないようにする */
+.hints {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.hints b {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ---- これ、どうする？ ---- */
+/* 札の大きさは、あいている場所に合わせる。中はすべて em で決める */
+.situation {
+  position: absolute;
+  inset: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  container-type: size;
+}
+
+.situation[data-revealed="true"] {
+  bottom: calc(5% + clamp(1.5rem, 3.4vw, 3.25rem) * 1.2 + 4.5rem);
+}
+
+.situation-card {
+  position: relative;
+  width: min(100%, 25em);
+  border: 0.2em solid var(--ink);
+  border-radius: 1.2em;
+  background: var(--paper);
+  font-size: clamp(11px, min(8.2cqh, 4.6cqw), 26px);
+  font-weight: 700;
+  line-height: 1.75;
+  word-break: auto-phrase;
+  animation: fade-in 350ms var(--ease-out);
+}
+
+.situation-card header {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.25em 0.9em;
+  border-bottom: 0.15em solid var(--ink);
+  border-radius: 1em 1em 0 0;
+  background: var(--tint);
+  font-size: 0.85em;
+  font-weight: 900;
+}
+
+.situation-card header svg {
+  flex: none;
+  width: 1.6em;
+  height: 1.6em;
+  stroke-width: 2.5;
+}
+
+.situation-body {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  padding: 0.5em 0.9em 0.7em;
+}
+
+.situation-body > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.situation-body > svg {
+  flex: none;
+  width: 9.5em;
+  border-radius: 0.5em;
+  background: var(--sea-line);
+}
+
+.situation-button {
+  width: fit-content;
+  margin: 0.3em auto 0;
+  padding: 0 1.2em;
+  border: 0.12em solid var(--ink);
+  border-radius: 0.7em;
+  background: var(--sea-line);
+  font-weight: 900;
+}
+
+.situation mark {
+  background: none;
+  color: inherit;
+}
+
+.situation-ring {
+  fill: none;
+  stroke: var(--coral);
+  stroke-width: 5;
+  opacity: 0;
+}
+
+.situation[data-revealed="true"] mark {
+  border-radius: 0.2em;
+  background: color-mix(in oklab, var(--sun) 60%, transparent);
+  text-decoration: underline 0.15em var(--coral);
+  text-underline-offset: 0.2em;
+}
+
+.situation[data-revealed="true"] .situation-ring {
+  opacity: 1;
+}
+
+.situation-badge {
+  position: absolute;
+  right: 0.8em;
+  bottom: -1.1em;
+  padding: 0 0.8em;
+  border: 0.15em solid var(--ink);
+  border-radius: 1em;
+  background: var(--sun);
+  font-size: 0.85em;
+  font-weight: 900;
+}
+
+.situation-badge[data-safe="true"] {
+  background: var(--chara-green);
+}
+
+.situation-table {
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  grid-auto-rows: minmax(84px, auto);
+}
+
+.situation-table li > div {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  height: 100%;
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: var(--paper);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.situation-table b {
+  word-break: auto-phrase;
+  font-weight: 900;
+}
+
+/* 印をつけた画面と答えの、両方が読める高さを取る */
+@media (max-width: 800px) {
+  .game[data-lesson="situations"] {
+    grid-template-rows: auto auto minmax(160px, 1fr) auto auto;
+  }
+
+  .game[data-lesson="situations"]:has(.situation[data-revealed="true"]) {
+    grid-template-rows: auto auto minmax(270px, 1fr) auto auto;
+  }
+
+  .situation[data-revealed="true"] {
+    bottom: 104px;
+  }
+
+  /* 最後の話は長いので、もう読んだ理由をたたんで、場所をあける */
+  .game[data-lesson="situations"]:has(.situation[data-revealed="true"]):has(.trivia) {
+    grid-template-rows: auto auto minmax(230px, 1fr) auto auto;
+
+    & .answer-capital {
+      display: none;
+    }
+
+    & .situation {
+      bottom: 80px;
+    }
+  }
+}
+
 /* ---- 英語で言う ---- */
 .speak-prompt {
   position: absolute;
@@ -689,7 +869,7 @@ body {
   margin-inline: auto;
 }
 
-.game:is([data-lesson="symbols"], [data-lesson="climate"], [data-lesson="words"], [data-lesson="speak"], [data-lesson="it"]) .answer {
+.game:is([data-lesson="symbols"], [data-lesson="climate"], [data-lesson="words"], [data-lesson="speak"], [data-lesson="it"], [data-lesson="situations"]) .answer {
   inset: auto 4% 5%;
 }
 
@@ -1879,7 +2059,7 @@ kbd {
     inset: 10px auto auto 12px;
   }
 
-  .game:is([data-lesson="symbols"], [data-lesson="climate"], [data-lesson="words"], [data-lesson="speak"], [data-lesson="it"]) .answer {
+  .game:is([data-lesson="symbols"], [data-lesson="climate"], [data-lesson="words"], [data-lesson="speak"], [data-lesson="it"], [data-lesson="situations"]) .answer {
     inset: auto 8px 8px;
   }
 

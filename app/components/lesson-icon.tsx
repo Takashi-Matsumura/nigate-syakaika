@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import type { LessonId } from "../data/lessons";
 import mapData from "../data/map.json";
-import { MapSymbol } from "./symbol-stage";
 
 /** 都道府県のアイコンにする県。アプリのアイコンと同じ愛知県 */
 const AICHI = mapData.shapes["23"];
@@ -45,14 +44,15 @@ const ICONS: Record<LessonId, { background: string; picture: ReactNode }> = {
     ),
   },
   symbols: {
-    background: "var(--chara-orange)",
+    background: "var(--lowland)",
     picture: (
       <>
-        <path className="line" fill="var(--paper)" d="m12 24 25-8 26 8 25-8v60l-25 8-26-8-25 8z" />
-        <path className="line" fill="var(--lowland)" d="M37 16v60l26 8V24z" />
-        <g color="var(--ink)" transform="translate(27 26) scale(.46)">
-          <MapSymbol id={927} />
-        </g>
+        <path fill="none" stroke="var(--ink)" strokeWidth="20" d="M-8 72q30-12 58 4t58-6" />
+        <path fill="none" stroke="var(--chara-blue)" strokeWidth="12" d="M-8 72q30-12 58 4t58-6" />
+        <path className="line" fill="var(--coral)" d="M50 91Q19 61 19 39a31 31 0 0 1 62 0q0 22-31 52z" />
+        <circle className="line" fill="var(--paper)" cx="50" cy="39" r="21" />
+        {/* 神社の記号。小さくても見えるように、太い線でかく */}
+        <path fill="none" stroke="var(--ink)" strokeWidth="5" d="M37 30h26M41 38h18M42 30v22M58 30v22" />
       </>
     ),
   },

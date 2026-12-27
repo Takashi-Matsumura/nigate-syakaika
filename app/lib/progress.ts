@@ -1,4 +1,4 @@
-import { LESSONS, type LessonId, type Question } from "../data/lessons.ts";
+import { LESSONS, type Lesson, type LessonId, type Question } from "../data/lessons.ts";
 
 export type Progress = {
   /** 「分かった」になった問題の id */
@@ -32,6 +32,12 @@ export function loadProgress(lesson: LessonId): Progress {
   } catch {
     return EMPTY_PROGRESS;
   }
+}
+
+/** 今の学年で出る問題の中で、見つけた数。ほかの学年の問題の記録は、消さずに残っている */
+export function countFound({ id, questions }: Lesson) {
+  const { collected } = loadProgress(id);
+  return questions.filter((q) => collected.includes(q.id)).length;
 }
 
 /** 保存できなければ false */

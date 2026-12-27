@@ -3,12 +3,12 @@
 
 export type WordKind = "animal" | "food" | "thing" | "nature" | "junior";
 
-export const WORD_KINDS: { id: WordKind; name: string }[] = [
+export const WORD_KINDS: { id: WordKind; name: string; juniorHigh?: boolean }[] = [
   { id: "animal", name: "{動物|どうぶつ}" },
   { id: "food", name: "{食|た}べ{物|もの}" },
   { id: "thing", name: "{身|み}の{回|まわ}り" },
   { id: "nature", name: "{自然|しぜん}・{色|いろ}" },
-  { id: "junior", name: "{中学|ちゅうがく}の{単語|たんご}" },
+  { id: "junior", name: "{中学|ちゅうがく}の{単語|たんご}", juniorHigh: true },
 ];
 
 export type Word = {
@@ -21,7 +21,7 @@ export type Word = {
   meaning: string;
   /** 意味の読み。最初の文字をヒントに出す */
   kana: string;
-  /** 覚えやすさ。1 から順に出題する。中学の単語は、まぜて練習するときに最後に出る */
+  /** 覚えやすさ。1 から順に出題する */
   level: 1 | 2 | 3;
   /** ヒント1: どんな物か(ふりがなつき) */
   about: string;
@@ -40,7 +40,7 @@ const food = of("food");
 const thing = of("thing");
 const nature = of("nature");
 const junior = (id: number, word: string, meaning: string, kana: string, about: string, trivia: string) =>
-  of("junior")(id, word, meaning, kana, 3, about, trivia);
+  of("junior")(id, word, meaning, kana, 1, about, trivia);
 
 export const WORDS: Word[] = [
   animal(101, "dog", "{犬|いぬ}", "いぬ", 1, "「ワンワン」と{鳴|な}く", "{英語|えいご}では、{鳴|な}き{声|ごえ}を bow-wow や woof と{書|か}くよ。"),

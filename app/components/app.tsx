@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { type Profile, deleteProfile, loadProfile, saveProfile } from "../lib/profile";
 import { type Progress, deleteProgress, loadProgress, saveProgress } from "../lib/progress";
-import { type Lesson, SUBJECTS } from "../data/lessons";
+import { type Lesson, SUBJECTS, subjectsFor } from "../data/lessons";
 import { Furigana, GradeContext } from "./furigana";
 import { LessonHome, LessonPractice } from "./lesson-select";
 import { Quiz } from "./quiz";
@@ -28,7 +28,7 @@ function Main() {
   const [profile, setProfile] = useState(loadProfile);
   const [screen, setScreen] = useState<Screen>({ name: "title" });
   /** 教材からもどったときも、同じ教科を開いておく */
-  const [subject, setSubject] = useState(SUBJECTS[0]);
+  const [subjectId, setSubjectId] = useState(SUBJECTS[0].id);
   const [saveFailed, setSaveFailed] = useState(false);
 
   const save = (next: Profile) => {
@@ -61,12 +61,14 @@ function Main() {
     setScreen(lesson.practice ? { name: "practice", lesson } : { name: "quiz", lesson, group: null });
 
   if (screen.name === "home") {
+    const subjects = subjectsFor(profile.grade);
     return (
       <GradeContext value={profile.grade}>
         <LessonHome
           player={profile}
-          subject={subject}
-          onSubject={setSubject}
+          subjects={subjects}
+          subject={subjects.find(({ id }) => id === subjectId)!}
+          onSubject={({ id }) => setSubjectId(id)}
           onSelect={open}
           onBack={() => setScreen({ name: "title" })}
         />

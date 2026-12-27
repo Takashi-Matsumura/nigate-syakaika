@@ -1,6 +1,6 @@
-import { type Lesson, SUBJECTS, type Subject } from "../data/lessons";
+import type { Lesson, Subject } from "../data/lessons";
 import type { Profile } from "../lib/profile";
-import { loadProgress } from "../lib/progress";
+import { countFound, loadProgress } from "../lib/progress";
 import { useCanSpeak } from "../lib/speech";
 import { Avatar } from "./avatar";
 import { Furigana } from "./furigana";
@@ -8,6 +8,7 @@ import { LessonIcon } from "./lesson-icon";
 
 type HomeProps = {
   player: Profile;
+  subjects: Subject[];
   subject: Subject;
   onSubject: (subject: Subject) => void;
   onSelect: (lesson: Lesson) => void;
@@ -24,7 +25,7 @@ const Count = ({ found, total }: { found: number; total: number }) => (
 );
 
 /** 教材のアイコンがならぶ画面 */
-export function LessonHome({ player, subject, onSubject, onSelect, onBack }: HomeProps) {
+export function LessonHome({ player, subjects, subject, onSubject, onSelect, onBack }: HomeProps) {
   const canSpeak = useCanSpeak();
   const lessons = subject.lessons.filter(({ sound }) => !sound || canSpeak);
   return (
@@ -36,10 +37,10 @@ export function LessonHome({ player, subject, onSubject, onSelect, onBack }: Hom
         </h1>
       </header>
 
-      {SUBJECTS.length > 1 && (
+      {subjects.length > 1 && (
         <fieldset className="subjects">
           <legend className="sr-only">教科</legend>
-          {SUBJECTS.map((s) => (
+          {subjects.map((s) => (
             <label key={s.id}>
               <input
                 type="radio"
@@ -62,7 +63,7 @@ export function LessonHome({ player, subject, onSubject, onSelect, onBack }: Hom
               <b>
                 <Furigana text={lesson.short} />
               </b>
-              <Count found={loadProgress(lesson.id).collected.length} total={lesson.questions.length} />
+              <Count found={countFound(lesson)} total={lesson.questions.length} />
             </button>
           </li>
         ))}
@@ -103,7 +104,7 @@ export function LessonPractice({ lesson, onSelect, onBack }: PracticeProps) {
         <p>
           <Furigana text={lesson.about} />
         </p>
-        <Count found={collected.length} total={lesson.questions.length} />
+        <Count found={countFound(lesson)} total={lesson.questions.length} />
         <button type="button" className="btn btn-main" onClick={() => onSelect(null)}>
           <Furigana text="{全部|ぜんぶ}まぜて{始|はじ}める" />
         </button>

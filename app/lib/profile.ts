@@ -4,7 +4,7 @@ import { CHARACTERS, type CharacterId, isCharacterId } from "../data/characters.
 export type Profile = {
   name: string;
   avatar: CharacterId;
-  /** 1〜6年生。7 は中学生 */
+  /** 1〜6 は小学生、7〜9 は中学1〜3年生 */
   grade: number;
   passkey: Passkey;
 };
@@ -13,8 +13,10 @@ export type Profile = {
 export type Passkey = { salt: string; hash: string };
 
 export const MAX_NAME_LENGTH = 8;
-export const JUNIOR_HIGH = 7;
-export const GRADES = [1, 2, 3, 4, 5, 6, JUNIOR_HIGH];
+export const GRADES = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+/** 小学校の学年の数。これより上は中学生 */
+export const ELEMENTARY = 6;
+export const isJuniorHigh = (grade: number) => grade > ELEMENTARY;
 export const PASSKEY_PATTERN = /^[0-9]{4}$/;
 
 const KEY = "nigate-janai:profile";

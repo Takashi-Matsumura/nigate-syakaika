@@ -4,7 +4,7 @@ import { CLIMATES, CLIMATE_ZONES } from "../app/data/climate.ts";
 import { INDUSTRIES } from "../app/data/industries.ts";
 import landformData from "../app/data/landforms.json" with { type: "json" };
 import { LANDFORMS } from "../app/data/landforms.ts";
-import { LESSONS, SUBJECTS } from "../app/data/lessons.ts";
+import { LESSONS, SUBJECTS, subjectsFor } from "../app/data/lessons.ts";
 import seaData from "../app/data/seas.json" with { type: "json" };
 import { SEAS } from "../app/data/seas.ts";
 import { SYMBOL_SHAPES } from "../app/data/symbol-shapes.ts";
@@ -37,6 +37,17 @@ test("漢字には、すべてふりがながある", () => {
 
 test("どの教材も、1つの教科に入っている", () => {
   assert.deepEqual(SUBJECTS.flatMap((s) => s.lessons), Object.values(LESSONS));
+});
+
+test("中学の単語は中学生にだけ、先頭に出る。社会はどの学年も同じ", () => {
+  for (const grade of [1, 6, 7, 9]) {
+    const [social, english] = subjectsFor(grade);
+    assert.deepEqual(social.lessons.map((l) => l.questions), SUBJECTS[0].lessons.map((l) => l.questions));
+    const [{ groups, questions }] = english.lessons;
+    assert.equal(groups.some((g) => g.id === "junior"), grade > 6);
+    assert.equal(groups[0].id, grade > 6 ? "junior" : "animal");
+    assert.equal(questions.length, WORDS.filter((w) => grade > 6 || w.kind !== "junior").length);
+  }
 });
 
 test("問題の番号は重ならず、地図や記号にはすべて形がある", () => {

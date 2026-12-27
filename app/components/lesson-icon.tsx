@@ -87,6 +87,17 @@ const ICONS: Record<LessonId, { background: string; picture: ReactNode }> = {
       </>
     ),
   },
+  words: {
+    background: "var(--region-kanto)",
+    picture: (
+      <>
+        <path className="line" fill="var(--paper)" d="M16 16h68q8 0 8 8v40q0 8-8 8H46L28 88V72H16q-8 0-8-8V24q0-8 8-8z" />
+        <text x="50" y="55" textAnchor="middle" fontSize="33" fontWeight="900" fill="var(--ink)">
+          ABC
+        </text>
+      </>
+    ),
+  },
 };
 
 /** スマホのアプリのような、角の丸い教材のアイコン */

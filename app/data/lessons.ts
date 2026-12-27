@@ -4,12 +4,14 @@ import { LANDFORMS, LANDFORM_KINDS } from "./landforms.ts";
 import { PREFECTURES, REGIONS, hintsFor } from "./prefectures.ts";
 import { SEAS, SEA_KINDS } from "./seas.ts";
 import { SYMBOLS, SYMBOL_KINDS } from "./symbols.ts";
+import { WORDS, WORD_KINDS } from "./words.ts";
 
 /** どの教材でも同じ形の問題にして、同じクイズの画面で出す */
 export type Question = {
   id: number;
   name: string;
-  kana: string;
+  /** 答えの読み。英語には、カタカナの読みをつけない */
+  kana?: string;
   /** 1 から順に出題する */
   level: 1 | 2 | 3;
   group: string;
@@ -25,7 +27,7 @@ export type Question = {
 /** 問題のまとまり。「私の地図」で、まとまりごとに色と数を出す */
 export type Group = { id: string; name: string; color: string };
 
-export type LessonId = "prefectures" | "landforms" | "seas" | "symbols" | "climate" | "industries";
+export type LessonId = "prefectures" | "landforms" | "seas" | "symbols" | "climate" | "industries" | "words";
 
 export type Lesson = {
   /** 記録の保存先の名前にもなるので、あとから変えない */
@@ -44,6 +46,8 @@ export type Lesson = {
   questions: Question[];
   /** まとまりごとに練習できるか */
   practice: boolean;
+  /** 英語の音を聞く教材か。英語の声がない端末では使えない */
+  sound?: boolean;
 };
 
 const MAP = "{地図|ちず}";
@@ -231,11 +235,39 @@ const industries: Lesson = {
   })),
 };
 
-export const LESSONS: Record<LessonId, Lesson> = { prefectures, landforms, seas, symbols, climate, industries };
+const words: Lesson = {
+  id: "words",
+  title: "{英単語|えいたんご}の{聞|き}き{取|と}り",
+  short: "{英単語|えいたんご}",
+  about: "{英語|えいご}を{聞|き}いて、{意味|いみ}を{当|あ}てよう",
+  everything: "{英単語|えいたんご}",
+  thing: "{単語|たんご}",
+  look: "{音|おと}をまねして、{声|こえ}に{出|だ}して{言|い}ってみよう。",
+  practice: true,
+  sound: true,
+  groups: WORD_KINDS.map(({ id, name }) => ({ id, name, color: `var(--kind-${id})` })),
+  questions: WORDS.map(({ id, word, meaning, kana, level, kind, about, trivia }) => ({
+    id,
+    name: word,
+    level,
+    group: kind,
+    ask: "この{英語|えいご}の{意味|いみ}は？",
+    lead: "{音|おと}は、{何回|なんかい}{聞|き}いてもOK！",
+    note: meaning,
+    hints: [
+      { label: "どんな{言葉|ことば}？", text: about },
+      { label: "つづり", text: word },
+      { label: "{意味|いみ}の{最初|さいしょ}の{文字|もじ}", text: `「${kana[0]}」から{始|はじ}まる` },
+    ],
+    trivia,
+  })),
+};
+
+export const LESSONS: Record<LessonId, Lesson> = { prefectures, landforms, seas, symbols, climate, industries, words };
 
 /** 教科。教材を選ぶ画面と「見つけた」の数は、教科ごとに分ける */
 export type Subject = {
-  id: "social";
+  id: "social" | "english";
   name: string;
   /** 10問続けて分かったときのほめ言葉 */
   master: string;
@@ -249,8 +281,9 @@ export const SUBJECTS: Subject[] = [
     master: "{地図|ちず}{博士|はかせ}だ！",
     lessons: [prefectures, landforms, seas, symbols, climate, industries],
   },
+  { id: "english", name: "{英語|えいご}", master: "{英語|えいご}{博士|はかせ}だ！", lessons: [words] },
 ];
 
 export const subjectOf = (lesson: Lesson) => SUBJECTS.find(({ lessons }) => lessons.includes(lesson))!;
 
-export const nameWithKana = ({ name, kana }: { name: string; kana: string }) => `{!${name}|${kana}}`;
+export const nameWithKana = ({ name, kana }: { name: string; kana?: string }) => (kana ? `{!${name}|${kana}}` : name);

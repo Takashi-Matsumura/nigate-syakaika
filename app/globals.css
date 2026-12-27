@@ -45,6 +45,11 @@
   --kind-farm: oklch(62% 0.16 145);
   --kind-fish: oklch(52% 0.17 255);
   --kind-factory: oklch(56% 0.18 310);
+  --kind-animal: oklch(62% 0.16 50);
+  --kind-food: oklch(55% 0.18 25);
+  --kind-thing: oklch(52% 0.17 255);
+  --kind-nature: oklch(62% 0.16 145);
+  --kind-junior: oklch(56% 0.18 310);
 
   /* 色覚のちがいがあっても見分けられるか、となりどうしを確かめた順 */
   --climate-hokkaido: oklch(55% 0.17 262);
@@ -317,6 +322,40 @@ body {
   fill-opacity: 1;
 }
 
+/* ---- 英単語 ---- */
+.listen {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+
+.listen:focus-visible {
+  outline: 4px solid var(--ink);
+  outline-offset: -8px;
+}
+
+.listen-label {
+  fill: var(--ink);
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.word-cell {
+  font-size: 20px;
+  font-weight: 900;
+}
+
+/* 2語の単語のあいだを、つめない */
+.game[data-lesson="words"] .answer-name span {
+  white-space: pre;
+}
+
+/* 答えは意味なので、つづりに負けない大きさにする */
+.game[data-lesson="words"] .answer-capital {
+  font-size: clamp(1.25rem, 2.2vw, 2rem);
+  font-weight: 900;
+}
+
 /* ---- 気候のグラフ ---- */
 .graph-card {
   fill: var(--paper);
@@ -398,7 +437,7 @@ body {
   margin-inline: auto;
 }
 
-.game:is([data-lesson="symbols"], [data-lesson="climate"]) .answer {
+.game:is([data-lesson="symbols"], [data-lesson="climate"], [data-lesson="words"]) .answer {
   inset: auto 4% 5%;
 }
 
@@ -1454,7 +1493,7 @@ kbd {
     inset: 10px auto auto 12px;
   }
 
-  .game:is([data-lesson="symbols"], [data-lesson="climate"]) .answer {
+  .game:is([data-lesson="symbols"], [data-lesson="climate"], [data-lesson="words"]) .answer {
     inset: auto 8px 8px;
   }
 

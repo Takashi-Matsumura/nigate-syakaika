@@ -54,7 +54,7 @@ const PICTURES: Record<string, ReactNode> = {
         [62, 57],
         [50, 76],
       ].map(([x, y]) => (
-        <circle key={`${x}`} fill="var(--chara-purple)" cx={x} cy={y} r="13" />
+        <circle key={`${x}-${y}`} fill="var(--chara-purple)" cx={x} cy={y} r="13" />
       ))}
     </>
   ),

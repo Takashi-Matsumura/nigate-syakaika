@@ -67,7 +67,7 @@ export function TitleScreen({ profile, onSave, onPlay, onDelete }: Props) {
           ))}
         </h1>
         <p>
-          <Furigana text="{社会科|しゃかいか}の{巻|まき}　{日本|にほん}の{地理|ちり}" />
+          <Furigana text="{社会|しゃかい}と{英語|えいご}の{巻|まき}" />
         </p>
       </header>
 

@@ -27,6 +27,8 @@ export type Lesson = {
   /** 記録の保存先の名前にもなるので、あとから変えない */
   id: LessonId;
   title: string;
+  /** アイコンの下に出す短い名前。7文字まで */
+  short: string;
   about: string;
   /** 全部見つけたときに「◯◯ 全部達成！」と出す */
   everything: string;
@@ -46,6 +48,7 @@ const OFFICE_KANA: Record<string, string> = {
 const prefectures: Lesson = {
   id: "prefectures",
   title: "{都道府県|とどうふけん}シルエット",
+  short: "{都道府県|とどうふけん}",
   about: "{形|かたち}を{見|み}て、{都道府県|とどうふけん}を{当|あ}てよう",
   everything: "47{都道府県|とどうふけん}",
   practice: false,
@@ -66,6 +69,7 @@ const prefectures: Lesson = {
 const landforms: Lesson = {
   id: "landforms",
   title: "{山|やま}・{川|かわ}・{平野|へいや}",
+  short: "{山|やま}・{川|かわ}・{平野|へいや}",
   about: "{地図|ちず}の{赤|あか}い{所|ところ}の{名前|なまえ}を{当|あ}てよう",
   everything: "{山|やま}・{川|かわ}・{平野|へいや}",
   practice: true,

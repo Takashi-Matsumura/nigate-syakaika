@@ -5,9 +5,16 @@ import { type Profile, deleteProfile, loadProfile, saveProfile } from "../lib/pr
 import { type Progress, deleteProgress, loadProgress, saveProgress } from "../lib/progress";
 import type { Lesson } from "../data/lessons";
 import { Furigana, GradeContext } from "./furigana";
-import { LessonSelect } from "./lesson-select";
+import { LessonHome, LessonPractice } from "./lesson-select";
 import { Quiz } from "./quiz";
 import { TitleScreen } from "./title-screen";
+
+type Screen =
+  | { name: "title" }
+  | { name: "home" }
+  | { name: "practice"; lesson: Lesson }
+  /** group が null なら、全部の問題 */
+  | { name: "quiz"; lesson: Lesson; group: string | null };
 
 const noSubscribe = () => () => {};
 
@@ -19,8 +26,7 @@ export function App() {
 
 function Main() {
   const [profile, setProfile] = useState(loadProfile);
-  /** タイトル画面では null */
-  const [playing, setPlaying] = useState<"select" | { lesson: Lesson; group: string | null } | null>(null);
+  const [screen, setScreen] = useState<Screen>({ name: "title" });
   const [saveFailed, setSaveFailed] = useState(false);
 
   const save = (next: Profile) => {
@@ -37,40 +43,52 @@ function Main() {
     setProfile(null);
   };
 
-  if (!profile || !playing) {
+  if (!profile || screen.name === "title") {
     return (
       <TitleScreen
         profile={profile}
         onSave={save}
-        onPlay={() => setPlaying("select")}
+        onPlay={() => setScreen({ name: "home" })}
         onDelete={remove}
       />
     );
   }
 
-  if (playing === "select") {
+  /** 教材のはじめの画面。練習する種類がなければ、すぐに問題を出す */
+  const open = (lesson: Lesson) =>
+    setScreen(lesson.practice ? { name: "practice", lesson } : { name: "quiz", lesson, group: null });
+
+  if (screen.name === "home") {
     return (
       <GradeContext value={profile.grade}>
-        <LessonSelect
-          player={profile}
-          onSelect={(lesson, group) => setPlaying({ lesson, group })}
-          onBack={() => setPlaying(null)}
+        <LessonHome player={profile} onSelect={open} onBack={() => setScreen({ name: "title" })} />
+      </GradeContext>
+    );
+  }
+
+  const { lesson } = screen;
+  if (screen.name === "practice") {
+    return (
+      <GradeContext value={profile.grade}>
+        <LessonPractice
+          lesson={lesson}
+          onSelect={(group) => setScreen({ name: "quiz", lesson, group })}
+          onBack={() => setScreen({ name: "home" })}
         />
       </GradeContext>
     );
   }
 
-  const { lesson, group } = playing;
   return (
     <GradeContext value={profile.grade}>
       <Quiz
         lesson={lesson}
-        group={group}
+        group={screen.group}
         player={profile}
         initialProgress={loadProgress(lesson.id)}
         onSave={(progress: Progress) => setSaveFailed(!saveProgress(lesson.id, progress))}
         onExit={() => {
-          setPlaying("select");
+          setScreen(lesson.practice ? { name: "practice", lesson } : { name: "home" });
           setSaveFailed(false);
         }}
       />

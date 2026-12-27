@@ -265,7 +265,8 @@ body {
   gap: 12px;
 }
 
-.lesson-select header .avatar {
+.lesson-select header :is(.avatar, .lesson-icon) {
+  flex: none;
   width: 56px;
   height: 56px;
 }
@@ -283,15 +284,74 @@ body {
   background: var(--paper);
 }
 
-.lesson-select h2 {
-  font-size: 1.25rem;
-  font-weight: 900;
-  line-height: 1.5;
-}
-
 .lesson-select section p {
   font-size: 0.9375rem;
   line-height: 1.6;
+}
+
+/* スマホのホーム画面のように、アイコンをならべる */
+.lesson-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px 8px;
+  margin-block: 12px auto;
+}
+
+.lesson-app {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 2px;
+  border-radius: 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 140ms var(--ease-out);
+}
+
+.lesson-app:hover {
+  transform: translateY(-2px);
+}
+
+.lesson-app:active {
+  transform: scale(0.95);
+}
+
+.lesson-app:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.lesson-app b {
+  align-self: end;
+  font-size: 0.875rem;
+  font-weight: 900;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.lesson-app .lesson-count {
+  grid-template-columns: 72px;
+  justify-items: center;
+  gap: 3px;
+  font-size: 0.75rem;
+}
+
+.lesson-app progress {
+  height: 8px;
+}
+
+.lesson-icon {
+  width: 76px;
+  height: 76px;
+  border: 3px solid var(--ink);
+  border-radius: 24%;
+}
+
+.lesson-icon .line {
+  stroke: var(--ink);
+  stroke-width: 4;
+  stroke-linejoin: round;
 }
 
 .lesson-count {
@@ -308,7 +368,7 @@ body {
   font-size: 1.1875rem;
 }
 
-.lesson-select ul {
+.lesson-groups {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
@@ -316,12 +376,12 @@ body {
 }
 
 @media (max-width: 374px) {
-  .lesson-select ul {
+  .lesson-groups {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-.lesson-select li .btn {
+.lesson-groups .btn {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -332,14 +392,14 @@ body {
   text-align: left;
 }
 
-.lesson-select li i {
+.lesson-groups i {
   flex: none;
   width: 12px;
   height: 12px;
   border-radius: 4px;
 }
 
-.lesson-select li small {
+.lesson-groups small {
   margin-left: auto;
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;

@@ -3,16 +3,25 @@ import type { Profile } from "../lib/profile";
 import { loadProgress } from "../lib/progress";
 import { Avatar } from "./avatar";
 import { Furigana } from "./furigana";
+import { LessonIcon } from "./lesson-icon";
 
-type Props = {
+type HomeProps = {
   player: Profile;
-  /** group を選ぶと、そのまとまりだけを練習する */
-  onSelect: (lesson: Lesson, group: string | null) => void;
+  onSelect: (lesson: Lesson) => void;
   onBack: () => void;
 };
 
-/** 教材をえらぶ画面 */
-export function LessonSelect({ player, onSelect, onBack }: Props) {
+const Count = ({ found, total }: { found: number; total: number }) => (
+  <span className="lesson-count">
+    <progress max={total} value={found} aria-label="見つけた数" />
+    <span>
+      {found} / {total}
+    </span>
+  </span>
+);
+
+/** 教材のアイコンがならぶ画面 */
+export function LessonHome({ player, onSelect, onBack }: HomeProps) {
   return (
     <main className="lesson-select">
       <header>
@@ -22,51 +31,77 @@ export function LessonSelect({ player, onSelect, onBack }: Props) {
         </h1>
       </header>
 
-      {Object.values(LESSONS).map((lesson) => {
-        const { collected } = loadProgress(lesson.id);
-        const total = lesson.questions.length;
-        return (
-          <section key={lesson.id} aria-labelledby={`lesson-${lesson.id}`}>
-            <h2 id={`lesson-${lesson.id}`}>
-              <Furigana text={lesson.title} />
-            </h2>
-            <p>
-              <Furigana text={lesson.about} />
-            </p>
-            <p className="lesson-count">
-              <progress max={total} value={collected.length} aria-label="見つけた数" />
-              {collected.length} / {total}
-            </p>
-            <button type="button" className="btn btn-main" onClick={() => onSelect(lesson, null)}>
-              <Furigana text={lesson.practice ? "{全部|ぜんぶ}まぜて{始|はじ}める" : "{始|はじ}める"} />
+      <ul className="lesson-grid">
+        {Object.values(LESSONS).map((lesson) => (
+          <li key={lesson.id}>
+            <button type="button" className="lesson-app" onClick={() => onSelect(lesson)}>
+              <LessonIcon id={lesson.id} />
+              <b>
+                <Furigana text={lesson.short} />
+              </b>
+              <Count found={loadProgress(lesson.id).collected.length} total={lesson.questions.length} />
             </button>
-            {lesson.practice && (
-              <ul>
-                {lesson.groups.map((group) => {
-                  const all = lesson.questions.filter((q) => q.group === group.id);
-                  const done = all.filter((q) => collected.includes(q.id)).length;
-                  return (
-                    <li key={group.id}>
-                      <button type="button" className="btn btn-soft" onClick={() => onSelect(lesson, group.id)}>
-                        <i style={{ background: group.color }} />
-                        <span>
-                          <Furigana text={group.name} />
-                        </span>
-                        <small>
-                          {done} / {all.length}
-                        </small>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </section>
-        );
-      })}
+          </li>
+        ))}
+      </ul>
 
       <button type="button" className="btn btn-quiet" onClick={onBack}>
         タイトルにもどる
+      </button>
+    </main>
+  );
+}
+
+type PracticeProps = {
+  lesson: Lesson;
+  /** null なら全部、group を選ぶと、そのまとまりだけを練習する */
+  onSelect: (group: string | null) => void;
+  onBack: () => void;
+};
+
+/** 全部か、まとまりごとかをえらぶ画面 */
+export function LessonPractice({ lesson, onSelect, onBack }: PracticeProps) {
+  const { collected } = loadProgress(lesson.id);
+  return (
+    <main className="lesson-select">
+      <header>
+        <LessonIcon id={lesson.id} />
+        <h1>
+          <Furigana text={lesson.title} />
+        </h1>
+      </header>
+
+      <section>
+        <p>
+          <Furigana text={lesson.about} />
+        </p>
+        <Count found={collected.length} total={lesson.questions.length} />
+        <button type="button" className="btn btn-main" onClick={() => onSelect(null)}>
+          <Furigana text="{全部|ぜんぶ}まぜて{始|はじ}める" />
+        </button>
+        <ul className="lesson-groups">
+          {lesson.groups.map((group) => {
+            const all = lesson.questions.filter((q) => q.group === group.id);
+            const done = all.filter((q) => collected.includes(q.id)).length;
+            return (
+              <li key={group.id}>
+                <button type="button" className="btn btn-soft" onClick={() => onSelect(group.id)}>
+                  <i style={{ background: group.color }} />
+                  <span>
+                    <Furigana text={group.name} />
+                  </span>
+                  <small>
+                    {done} / {all.length}
+                  </small>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <button type="button" className="btn btn-quiet" onClick={onBack}>
+        <Furigana text="ほかの{教材|きょうざい}を{選|えら}ぶ" />
       </button>
     </main>
   );

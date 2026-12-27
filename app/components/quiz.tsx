@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { type Lesson, type LessonId, nameWithKana, subjectOf } from "../data/lessons";
 import {
   type Progress,
@@ -9,7 +9,7 @@ import {
 } from "../lib/progress";
 import type { CharacterId } from "../data/characters";
 import { Avatar } from "./avatar";
-import { Furigana, plainText } from "./furigana";
+import { Furigana, GradeContext, plainText } from "./furigana";
 import { ClimateStage } from "./climate-stage";
 import { IndustryStage } from "./industry-stage";
 import { JapanStage } from "./japan-stage";
@@ -85,6 +85,7 @@ type QuizProps = {
 };
 
 export function Quiz({ lesson, group, player, initialProgress, onSave, onExit }: QuizProps) {
+  const grade = useContext(GradeContext);
   const groups = lesson.groups.filter((g) => !group || g.id === group);
   const questions = lesson.questions.filter((q) => !group || q.group === group);
   const total = questions.length;
@@ -178,7 +179,7 @@ export function Quiz({ lesson, group, player, initialProgress, onSave, onExit }:
       return;
     }
     if (key === "m") setMapOpen(true);
-    else if (lesson.sound && key === "s") speak(question.name);
+    else if (lesson.sound && key === "s") speak(question.name, grade);
     else if (phase === "asking" && key === "h") showHint();
     else if (phase === "asking" && go) reveal();
     else if (phase === "revealed" && key === "1") judge(true);

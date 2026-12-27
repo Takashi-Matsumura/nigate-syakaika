@@ -1,5 +1,6 @@
-import { useEffect } from "react";
+import { useContext, useEffect } from "react";
 import { speak, stopSpeaking } from "../lib/speech";
+import { GradeContext } from "./furigana";
 import { Burst, type StageProps } from "./japan-stage";
 import { WordPicture, hasPicture } from "./word-picture";
 
@@ -17,13 +18,14 @@ const Speaker = () => (
 /** 英単語の問題。音だけを聞かせて、答え合わせで絵を見せる。「私の単語」では表にならぶ */
 export function WordStage({ lesson, question, questionKey, revealed, celebrate, collected }: StageProps) {
   const word = question?.name;
+  const grade = useContext(GradeContext);
 
   // 問題が出たときと、答えを見たときに、自動で読み上げる
   useEffect(() => {
     if (!word) return;
-    speak(word);
+    speak(word, grade);
     return stopSpeaking;
-  }, [word, questionKey, revealed]);
+  }, [word, grade, questionKey, revealed]);
 
   if (!question || !word) {
     const rows = Math.ceil(lesson.questions.length / COLUMNS);
@@ -67,7 +69,7 @@ export function WordStage({ lesson, question, questionKey, revealed, celebrate, 
 
   const showPicture = revealed && hasPicture(word);
   return (
-    <button type="button" className="listen" onClick={() => speak(word)} aria-label="もう一度聞く">
+    <button type="button" className="listen" onClick={() => speak(word, grade)} aria-label="もう一度聞く">
       <svg className="stage-svg question-card" data-revealed={revealed} viewBox="-20 -20 240 240" aria-hidden="true">
         <g key={questionKey} className="silhouette-in">
           <rect className="symbol-cell" data-done="true" width={200} height={200} rx={36} />

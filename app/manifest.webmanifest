@@ -1,0 +1,16 @@
+{
+  "name": "ニガテじゃない｜日本の地理",
+  "short_name": "ニガテじゃない",
+  "description": "地図や絵、グラフを見て、都道府県、山や川、海や島、地図記号、気候、産業を声に出して答えながら覚える、小学生のための日本地理の学習クイズ",
+  "lang": "ja",
+  "id": "/",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#a7daef",
+  "theme_color": "#a7daef",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

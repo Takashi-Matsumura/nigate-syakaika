@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { LessonId } from "../data/lessons";
 import mapData from "../data/map.json";
 
-/** 都道府県のアイコンにする県。アプリのアイコンと同じ愛知県 */
+/** 都道府県のアイコンにする県(愛知県) */
 const AICHI = mapData.shapes["23"];
 const [x1, y1, x2, y2] = AICHI.box;
 const scale = 66 / Math.max(x2 - x1, y2 - y1);

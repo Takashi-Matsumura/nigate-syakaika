@@ -116,6 +116,8 @@ npm run deploy            # 書き出して、Cloudflare に公開する
 | `app/data/map.json` | 地図とシルエットの形（生成したファイル） |
 | `app/data/landforms.json` | 地形図の色分けと、川や山などの形（生成したファイル） |
 | `app/data/seas.json` | はしの島まで入る地図と、海や島などの形（生成したファイル） |
+| `app/icon.svg`、`app/apple-icon.png`、`public/icon-*.png` | アプリのアイコン。タブ用、iPhone・iPad 用、Android 用 |
+| `app/manifest.webmanifest` | ホーム画面に追加したときの名前とアイコン |
 | `app/lib/profile.ts` | 登録した内容とパスキーの保存 |
 | `app/lib/progress.ts` | 進み具合の保存、出題順 |
 | `app/lib/kanji.ts` | 学年ごとの漢字 |
@@ -154,7 +156,7 @@ npm run deploy            # 書き出して、Cloudflare に公開する
 
 | 素材 | 使っている場所 | 条件 |
 |---|---|---|
-| [地球地図日本](https://www.gsi.go.jp/kankyochiri/gm_jpn.html)（国土地理院） | `app/data/map.json`、`app/data/landforms.json`、`app/data/seas.json`、`app/icon.svg` | [国土地理院コンテンツ利用規約](https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html)（公共データ利用規約 第1.0版）。出典と、加工したことの記載が必要 |
+| [地球地図日本](https://www.gsi.go.jp/kankyochiri/gm_jpn.html)（国土地理院） | `app/data/map.json`、`app/data/landforms.json`、`app/data/seas.json` | [国土地理院コンテンツ利用規約](https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html)（公共データ利用規約 第1.0版）。出典と、加工したことの記載が必要 |
 | [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) | `app/data/map.json` の琵琶湖 | パブリックドメイン |
 | [Zen Maru Gothic](https://github.com/googlefonts/zen-marugothic) | 画面の文字（ビルド時に取得。リポジトリには含まない） | SIL Open Font License 1.1 |
 

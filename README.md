@@ -1,6 +1,6 @@
-# ニガテじゃない — 社会と英語
+# ニガテじゃない — 社会と英語とIT
 
-「覚える」のが嫌いな子のための、社会と英語の学習クイズです。
+「覚える」のが嫌いな子のための、社会と英語とITの学習クイズです。
 地図や絵、グラフを見たり、英語の音を聞いたりして、声に出して答えながら覚えます。
 
 ### 社会（日本の地理）
@@ -19,6 +19,10 @@
 - **フラッシュ英単語**（中学生のみ、153の単語と熟語）：単語と意味が次々に流れます。覚えなくてもよく、くり返し出会って「見たことがある」英語をふやします。1セットは10語で、約1分です
 - **英単語の聞き取り**（小学生60問、中学生213問）：英語の音を聞いて意味を答え、絵とつづりで確かめます。「動物」「食べ物」「身の回り」「自然・色」があり、中学生にはフラッシュ英単語の単語と熟語も出ます。フラッシュで出会ったものが先に出て、例文も聞けます。「私の単語」で単語を押すと、音を聞けます。カタカナの読みは出しません
 - **英語で言ってみよう**（中学生のみ、276問）：日本語を見て、英語を声に出して言います。単語と熟語が153問、例文が123問です。聞き取りで「分かった！」にした単語と、前に言えた単語の例文が先に出ます。録音や発音の判定はせず、音を聞いて自分で確かめます
+
+### IT
+
+- **ITワード**（8問）：動く絵を見て、ITの言葉を答えます。目に見えないしくみを、つくえや番号札などの身近なものにたとえています。答えを見ると、絵が本当の場面に変わります。「機械の中」「ネット」「安全を守る」「プログラム」があり、どの学年にも同じ問題が出ます
 
 「ニガテじゃない」は、苦手な教科を学びに変えるシリーズで、これが1作目です。
 
@@ -69,7 +73,7 @@
 ## 使い方
 
 1. 初めてならニックネーム、学年（小学1年生〜中学3年生）、キャラクター（5つから1つ）、4けたのパスキーを登録する。2回目からはパスキーを入れる
-2. 社会か英語を選び、教材を選ぶ
+2. 社会、英語、ITから選び、教材を選ぶ
 3. 地図や絵、グラフを見たり、音を聞いたりして、声に出して答える
 4. 「答えを見る」で、答えを確かめる
 5. 「分かった！」（「言ってみよう」では「言えた！」）か「まだ」を自分で選ぶ
@@ -152,6 +156,8 @@ npm run deploy            # 書き出して、Cloudflare に公開する
 | `app/lib/flash.ts` | フラッシュ英単語の、1セットの選び方 |
 | `app/data/words.ts` | 英単語の意味、ヒント、豆知識 |
 | `app/components/word-picture.tsx` | 英単語の絵 |
+| `app/data/it-words.ts` | ITワードの質問、ヒント、豆知識 |
+| `app/components/it-scene.tsx` | ITワードの動く絵 |
 | `app/lib/speech.ts` | 英語の読み上げ |
 | `app/data/characters.ts` | アカウントのキャラクター |
 | `app/data/map.json` | 地図とシルエットの形（生成したファイル） |
@@ -188,7 +194,7 @@ npm run deploy            # 書き出して、Cloudflare に公開する
 
 中学生には、小学校で習わない漢字にだけふりがなを付けます。学年の判断には、小学校学習指導要領（平成29年告示）の学年別漢字配当表（`app/lib/kanji.ts`）を使っています。
 
-社会の豆知識とヒントは、2026年12月に資料と照合しました。多くは、ウェブ検索の結果に出た内容での確認です。出典と、確認した日の記録は、都道府県が [docs/trivia-sources.md](docs/trivia-sources.md)、山・川・平野が [docs/landforms-sources.md](docs/landforms-sources.md)、海・島・半島が [docs/seas-sources.md](docs/seas-sources.md)、地図記号が [docs/symbols-sources.md](docs/symbols-sources.md)、気候グラフが [docs/climate-sources.md](docs/climate-sources.md)、産業が [docs/industries-sources.md](docs/industries-sources.md) にあります。英単語は、語源などの一部だけを照合しました。くわしくは [docs/english-sources.md](docs/english-sources.md) にあります。「日本一」や面積、生産量などは、年によって変わることもあります。
+社会の豆知識とヒントは、2026年12月に資料と照合しました。多くは、ウェブ検索の結果に出た内容での確認です。出典と、確認した日の記録は、都道府県が [docs/trivia-sources.md](docs/trivia-sources.md)、山・川・平野が [docs/landforms-sources.md](docs/landforms-sources.md)、海・島・半島が [docs/seas-sources.md](docs/seas-sources.md)、地図記号が [docs/symbols-sources.md](docs/symbols-sources.md)、気候グラフが [docs/climate-sources.md](docs/climate-sources.md)、産業が [docs/industries-sources.md](docs/industries-sources.md) にあります。英単語は、語源などの一部だけを照合しました。くわしくは [docs/english-sources.md](docs/english-sources.md) にあります。ITワードの出典は [docs/it-sources.md](docs/it-sources.md) にあります。「日本一」や面積、生産量などは、年によって変わることもあります。
 まちがいを見つけたら、Issue で教えてください。
 
 ## ライセンス

@@ -55,6 +55,10 @@
   --kind-time: oklch(62% 0.16 145);
   --kind-phrase: oklch(56% 0.18 310);
   --kind-sentence: oklch(58% 0.12 185);
+  --kind-inside: oklch(52% 0.17 255);
+  --kind-net: oklch(58% 0.12 185);
+  --kind-safety: oklch(55% 0.18 25);
+  --kind-program: oklch(56% 0.18 310);
 
   /* 色覚のちがいがあっても見分けられるか、となりどうしを確かめた順 */
   --climate-hokkaido: oklch(55% 0.17 262);
@@ -419,6 +423,94 @@ body {
   font-weight: 900;
 }
 
+/* ---- ITワード ---- */
+.it-table li > span:not(.sr-only) {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 4px;
+  height: 100%;
+  border-radius: 16px;
+  background: var(--paper);
+  font-size: 0.875rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.it-table {
+  grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+  grid-auto-rows: 112px;
+}
+
+.it-table svg {
+  width: 90px;
+  height: 72px;
+}
+
+/* 1回動いて、動き終わったところで止まる。押すと、また動く */
+@media (prefers-reduced-motion: no-preference) {
+  .it-scene[data-move="true"] :is(.it-move, .it-show, .it-turn) {
+    animation: 5s var(--ease-in-out) backwards;
+  }
+
+  .it-scene[data-move="true"] .it-move {
+    animation-name: it-move;
+  }
+
+  .it-scene[data-move="true"] .it-show {
+    animation-name: it-show;
+  }
+
+  .it-scene[data-move="true"] .it-turn {
+    animation-name: it-turn;
+  }
+}
+
+.it-turn {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes it-move {
+  0%,
+  6% {
+    translate: var(--from);
+  }
+
+  18% {
+    translate: var(--via);
+  }
+
+  30%,
+  100% {
+    translate: 0 0;
+  }
+}
+
+@keyframes it-show {
+  0%,
+  6% {
+    opacity: 0;
+  }
+
+  12%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes it-turn {
+  0%,
+  6% {
+    transform: rotate(-90deg);
+  }
+
+  22%,
+  100% {
+    transform: none;
+  }
+}
+
 /* ---- 英語で言う ---- */
 .speak-prompt {
   position: absolute;
@@ -542,7 +634,7 @@ body {
   margin-inline: auto;
 }
 
-.game:is([data-lesson="symbols"], [data-lesson="climate"], [data-lesson="words"], [data-lesson="speak"]) .answer {
+.game:is([data-lesson="symbols"], [data-lesson="climate"], [data-lesson="words"], [data-lesson="speak"], [data-lesson="it"]) .answer {
   inset: auto 4% 5%;
 }
 
@@ -1732,7 +1824,7 @@ kbd {
     inset: 10px auto auto 12px;
   }
 
-  .game:is([data-lesson="symbols"], [data-lesson="climate"], [data-lesson="words"], [data-lesson="speak"]) .answer {
+  .game:is([data-lesson="symbols"], [data-lesson="climate"], [data-lesson="words"], [data-lesson="speak"], [data-lesson="it"]) .answer {
     inset: auto 8px 8px;
   }
 

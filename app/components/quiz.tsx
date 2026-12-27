@@ -12,6 +12,7 @@ import { Avatar } from "./avatar";
 import { Furigana, GradeContext, plainText } from "./furigana";
 import { ClimateStage } from "./climate-stage";
 import { IndustryStage } from "./industry-stage";
+import { ItStage } from "./it-stage";
 import { JapanStage } from "./japan-stage";
 import { LandformStage } from "./landform-stage";
 import { SeaStage } from "./sea-stage";
@@ -20,7 +21,7 @@ import { SymbolStage } from "./symbol-stage";
 import { WordStage } from "./word-stage";
 import { speak } from "../lib/speech";
 
-const STAGES = { prefectures: JapanStage, landforms: LandformStage, seas: SeaStage, symbols: SymbolStage, climate: ClimateStage, industries: IndustryStage, words: WordStage, speak: SpeakStage };
+const STAGES = { prefectures: JapanStage, landforms: LandformStage, seas: SeaStage, symbols: SymbolStage, climate: ClimateStage, industries: IndustryStage, words: WordStage, speak: SpeakStage, it: ItStage };
 
 type Phase = "asking" | "revealed" | "known" | "unknown";
 
@@ -37,6 +38,12 @@ export function Footer({ lessonId }: { lessonId?: LessonId }) {
             （東京外国語大学投野由紀夫研究室）から選定。
           </>
         )}
+        <small className="copyright">© 2026 Takashi Matsumura</small>
+      </footer>
+    );
+  if (lessonId === "it")
+    return (
+      <footer>
         <small className="copyright">© 2026 Takashi Matsumura</small>
       </footer>
     );

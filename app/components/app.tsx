@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { type Profile, deleteProfile, loadProfile, saveProfile } from "../lib/profile";
 import { type Progress, deleteProgress, loadProgress, saveProgress } from "../lib/progress";
-import { type Lesson, SUBJECTS, subjectsFor } from "../data/lessons";
+import { type Lesson, SUBJECTS, metFirst, subjectsFor } from "../data/lessons";
 import { Flash } from "./flash";
 import { Furigana, GradeContext } from "./furigana";
 import { LessonHome, LessonPractice } from "./lesson-select";
@@ -83,7 +83,9 @@ function Main() {
       <GradeContext value={profile.grade}>
         <LessonPractice
           lesson={lesson}
-          onSelect={(group) => setScreen({ name: "quiz", lesson, group })}
+          onSelect={(group) =>
+            setScreen({ name: "quiz", lesson: metFirst(lesson, loadProgress("flash").seen ?? {}), group })
+          }
           onBack={() => setScreen({ name: "home" })}
         />
       </GradeContext>

@@ -213,6 +213,7 @@ export function Quiz({ lesson, group, player, initialProgress, onSave, onExit }:
       <section className="stage" aria-label="もんだい">
         <Stage
           lesson={lesson}
+          questions={questions}
           question={mapOpen ? null : question}
           questionKey={turn}
           revealed={phase !== "asking"}
@@ -379,8 +380,13 @@ export function Quiz({ lesson, group, player, initialProgress, onSave, onExit }:
             </h2>
             <div className="trivia">
               <h3>
-                <Furigana text={`${nameWithKana(question)}の{豆知識|まめちしき}`} />
+                <Furigana text={`${nameWithKana(question)}の${question.example ? "{使|つか}い{方|かた}" : "{豆知識|まめちしき}"}`} />
               </h3>
+              {question.example && (
+                <button type="button" className="say" lang="en" onClick={() => speak(question.example!, grade)}>
+                  {question.example}
+                </button>
+              )}
               <p>
                 <Furigana text={question.trivia} />
               </p>

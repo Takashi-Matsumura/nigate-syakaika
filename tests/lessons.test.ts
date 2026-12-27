@@ -4,7 +4,7 @@ import { CLIMATES, CLIMATE_ZONES } from "../app/data/climate.ts";
 import { INDUSTRIES } from "../app/data/industries.ts";
 import landformData from "../app/data/landforms.json" with { type: "json" };
 import { LANDFORMS } from "../app/data/landforms.ts";
-import { LESSONS, SUBJECTS, subjectsFor } from "../app/data/lessons.ts";
+import { LESSONS, SUBJECTS, metFirst, subjectsFor } from "../app/data/lessons.ts";
 import seaData from "../app/data/seas.json" with { type: "json" };
 import { SEAS } from "../app/data/seas.ts";
 import { SYMBOL_SHAPES } from "../app/data/symbol-shapes.ts";
@@ -47,9 +47,9 @@ test("フラッシュと中学の単語は中学生にだけ、先頭に出る�
     assert.deepEqual(social.lessons.map((l) => l.questions), SUBJECTS[0].lessons.map((l) => l.questions));
     assert.deepEqual(english.lessons.map((l) => l.id), grade > 6 ? ["flash", "words"] : ["words"]);
     const { groups, questions } = english.lessons.at(-1)!;
-    assert.equal(groups.some((g) => g.id === "junior"), grade > 6);
-    assert.equal(groups[0].id, grade > 6 ? "junior" : "animal");
-    assert.equal(questions.length, WORDS.filter((w) => grade > 6 || w.kind !== "junior").length);
+    assert.equal(groups.some((g) => g.id === "phrase"), grade > 6);
+    assert.equal(groups[0].id, grade > 6 ? "verb" : "animal");
+    assert.equal(questions.length, grade > 6 ? 60 + FLASH_WORDS.length : 60);
   }
 });
 
@@ -88,6 +88,24 @@ test("フラッシュは、新しい単語に会ったことのある単語を�
     for (const { question } of cards) seen[question.id] = (seen[question.id] ?? 0) + 1;
   }
   assert.equal(pickDeck(questions, seen).length, DECK_SIZE);
+});
+
+test("聞き取りの例文には、その単語が入っている", () => {
+  for (const { id, word, example, translation } of FLASH_WORDS) {
+    if (WORDS.some((w) => w.id === id)) continue;
+    assert.ok(example && translation, word);
+    assert.match(example, new RegExp(`\\b${word.replace(/^be /, "")}\\b`, "i"));
+  }
+});
+
+test("聞き取りは、フラッシュで出会った単語を先に出す", () => {
+  const seen = { 505: 2, 1401: 1 };
+  const { questions } = metFirst(LESSONS.words, seen);
+  assert.deepEqual(questions.map((q) => q.id), LESSONS.words.questions.map((q) => q.id));
+  const junior = questions.filter((q) => FLASH_WORDS.some((w) => w.id === q.id));
+  assert.deepEqual(junior.filter((q) => q.level === 1).map((q) => q.id), [505, 1401]);
+  assert.equal(metFirst(LESSONS.seas, seen), LESSONS.seas);
+  for (const q of junior) assert.match(q.hints[2].text, /^「[ぁ-んァ-ヶ]」/, q.name);
 });
 
 test("英単語は重ならず、最初のヒントに答えがない", () => {

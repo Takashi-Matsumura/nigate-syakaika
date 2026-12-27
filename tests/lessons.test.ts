@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { CLIMATES, CLIMATE_ZONES } from "../app/data/climate.ts";
 import { INDUSTRIES } from "../app/data/industries.ts";
 import landformData from "../app/data/landforms.json" with { type: "json" };
+import { IT_WORDS } from "../app/data/it-words.ts";
 import { LANDFORMS } from "../app/data/landforms.ts";
 import { LESSONS, SENTENCE_ID, SUBJECTS, heardFirst, metFirst, subjectsFor } from "../app/data/lessons.ts";
 import seaData from "../app/data/seas.json" with { type: "json" };
@@ -68,9 +69,21 @@ test("初めの2つのヒントでは答えが分からない", () => {
     for (const hint of [look, reason]) assert.ok(!plain(hint).includes(name.slice(0, 2)), `${name}: ${hint}`);
   for (const { name, about, form } of SYMBOLS)
     for (const hint of [about, form]) assert.ok(!plain(hint).includes(name.slice(0, 2)), `${name}: ${hint}`);
+  for (const { name, ask, like, scene, alt } of IT_WORDS)
+    for (const hint of [ask, like, scene, alt]) assert.ok(!plain(hint).includes(name.slice(0, 2)), `${name}: ${hint}`);
   for (const { name, place, feature } of [...LANDFORMS, ...SEAS, ...INDUSTRIES]) {
     for (const hint of [place, feature]) assert.ok(!plain(hint).includes(name.slice(0, 2)), `${name}: ${hint}`);
   }
+});
+
+test("ITワードは、どの学年にも全部出て、種類ごとに2問以上ある", () => {
+  for (const grade of [1, 9]) {
+    const it = subjectsFor(grade).find(({ id }) => id === "it")!.lessons[0];
+    assert.equal(it.questions.length, IT_WORDS.length);
+    for (const { id } of it.groups) assert.ok(it.questions.filter((q) => q.group === id).length >= 2);
+  }
+  // 漢字の言葉にだけ、読みがいる
+  for (const { name, kana } of IT_WORDS) assert.equal(Boolean(kana), /\p{Script=Han}/u.test(name), name);
 });
 
 test("フラッシュは、新しい単語に会ったことのある単語をまぜ、2周する", () => {

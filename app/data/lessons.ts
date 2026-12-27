@@ -2,6 +2,7 @@ import { isJuniorHigh } from "../lib/profile.ts";
 import { CLIMATES, CLIMATE_ZONES } from "./climate.ts";
 import { FLASH_KINDS, FLASH_WORDS } from "./flash.ts";
 import { INDUSTRIES, INDUSTRY_KINDS } from "./industries.ts";
+import { IT_KINDS, IT_WORDS } from "./it-words.ts";
 import { LANDFORMS, LANDFORM_KINDS } from "./landforms.ts";
 import { PREFECTURES, REGIONS, hintsFor } from "./prefectures.ts";
 import { SEAS, SEA_KINDS } from "./seas.ts";
@@ -41,7 +42,7 @@ export type Group = {
   juniorHigh?: boolean;
 };
 
-export type LessonId = "prefectures" | "landforms" | "seas" | "symbols" | "climate" | "industries" | "flash" | "words" | "speak";
+export type LessonId = "prefectures" | "landforms" | "seas" | "symbols" | "climate" | "industries" | "flash" | "words" | "speak" | "it";
 
 export type Lesson = {
   /** 記録の保存先の名前にもなるので、あとから変えない */
@@ -404,11 +405,38 @@ const speaking: Lesson = {
   ],
 };
 
-export const LESSONS: Record<LessonId, Lesson> = { prefectures, landforms, seas, symbols, climate, industries, flash, words, speak: speaking };
+const itWords: Lesson = {
+  id: "it",
+  title: "ITワード",
+  short: "ITワード",
+  about: "{動|うご}く{絵|え}を{見|み}て、{何|なん}という{言葉|ことば}か{当|あ}てよう",
+  everything: "ITワード",
+  thing: "ITワード",
+  look: "{絵|え}が、{本当|ほんとう}の{場面|ばめん}に{変|か}わったよ。どこがにているかな？",
+  practice: true,
+  groups: IT_KINDS.map(({ id, name }) => ({ id, name, color: `var(--kind-${id})` })),
+  questions: IT_WORDS.map(({ id, kind, name, kana, level, ask, about, like, scene, trivia }) => ({
+    id,
+    name,
+    kana,
+    level,
+    group: kind,
+    ask,
+    note: about,
+    hints: [
+      { label: "たとえると", text: like },
+      { label: "{使|つか}う{場面|ばめん}", text: scene },
+      { label: "{最初|さいしょ}の{文字|もじ}", text: `「${(kana ?? name)[0]}」から{始|はじ}まる` },
+    ],
+    trivia,
+  })),
+};
+
+export const LESSONS: Record<LessonId, Lesson> = { prefectures, landforms, seas, symbols, climate, industries, flash, words, speak: speaking, it: itWords };
 
 /** 教科。教材を選ぶ画面と「見つけた」の数は、教科ごとに分ける */
 export type Subject = {
-  id: "social" | "english";
+  id: "social" | "english" | "it";
   name: string;
   /** 10問続けて分かったときのほめ言葉 */
   master: string;
@@ -423,6 +451,7 @@ export const SUBJECTS: Subject[] = [
     lessons: [prefectures, landforms, seas, symbols, climate, industries],
   },
   { id: "english", name: "{英語|えいご}", master: "{英語|えいご}{博士|はかせ}だ！", lessons: [flash, words, speaking] },
+  { id: "it", name: "IT", master: "IT{博士|はかせ}だ！", lessons: [itWords] },
 ];
 
 /** その学年に出す教材と問題だけにした教科。出す問題のない教材は除く。中学生には、中学生用のまとまりを先にならべる */

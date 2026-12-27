@@ -24,9 +24,18 @@ const STAGES = { prefectures: JapanStage, landforms: LandformStage, seas: SeaSta
 type Phase = "asking" | "revealed" | "known" | "unknown";
 
 export function Footer({ lessonId }: { lessonId?: LessonId }) {
-  if (lessonId === "words")
+  if (lessonId === "words" || lessonId === "flash")
     return (
       <footer>
+        {lessonId === "flash" && (
+          <>
+            単語：
+            <a href="https://www.cefr-j.org/download.html" target="_blank" rel="noreferrer">
+              CEFR-J Wordlist Version 1.5
+            </a>
+            （東京外国語大学投野由紀夫研究室）から選定。
+          </>
+        )}
         <small className="copyright">© 2026 Takashi Matsumura</small>
       </footer>
     );
@@ -91,7 +100,7 @@ export function Quiz({ lesson, group, player, initialProgress, onSave, onExit }:
   const total = questions.length;
   const allDone = `${group ? groups[0].name : lesson.everything} {全部|ぜんぶ}{達成|たっせい}！`;
   const mine = `{私|わたし}の${lesson.thing}`;
-  const Stage = STAGES[lesson.id];
+  const Stage = STAGES[lesson.id as keyof typeof STAGES];
 
   const [progress, setProgress] = useState(initialProgress);
   const [retries, setRetries] = useState<Retry[]>([]);

@@ -1,5 +1,6 @@
 import { isJuniorHigh } from "../lib/profile.ts";
 import { CLIMATES, CLIMATE_ZONES } from "./climate.ts";
+import { FLASH_KINDS, FLASH_WORDS } from "./flash.ts";
 import { INDUSTRIES, INDUSTRY_KINDS } from "./industries.ts";
 import { LANDFORMS, LANDFORM_KINDS } from "./landforms.ts";
 import { PREFECTURES, REGIONS, hintsFor } from "./prefectures.ts";
@@ -34,7 +35,7 @@ export type Group = {
   juniorHigh?: boolean;
 };
 
-export type LessonId = "prefectures" | "landforms" | "seas" | "symbols" | "climate" | "industries" | "words";
+export type LessonId = "prefectures" | "landforms" | "seas" | "symbols" | "climate" | "industries" | "flash" | "words";
 
 export type Lesson = {
   /** 記録の保存先の名前にもなるので、あとから変えない */
@@ -55,6 +56,8 @@ export type Lesson = {
   practice: boolean;
   /** 英語の音を聞く教材か。英語の声がない端末では使えない */
   sound?: boolean;
+  /** 問題を出さず、単語を次々に見せる教材か */
+  flash?: boolean;
 };
 
 const MAP = "{地図|ちず}";
@@ -242,6 +245,28 @@ const industries: Lesson = {
   })),
 };
 
+const flash: Lesson = {
+  id: "flash",
+  title: "フラッシュ{英単語|えいたんご}",
+  short: "フラッシュ",
+  about: "{覚|おぼ}えなくてOK！{見|み}たことのある{英語|えいご}をふやそう。1{回|かい}1{分|ぷん}くらいだよ。",
+  everything: "フラッシュ{英単語|えいたんご}",
+  thing: "{単語|たんご}",
+  practice: true,
+  flash: true,
+  groups: FLASH_KINDS.map(({ id, name }) => ({ id, name, juniorHigh: true, color: `var(--kind-${id})` })),
+  questions: FLASH_WORDS.map(({ id, kind, word, meaning }) => ({
+    id,
+    name: word,
+    level: 1,
+    group: kind,
+    note: meaning,
+    ask: "",
+    hints: [],
+    trivia: "",
+  })),
+};
+
 const words: Lesson = {
   id: "words",
   title: "{英単語|えいたんご}の{聞|き}き{取|と}り",
@@ -270,7 +295,7 @@ const words: Lesson = {
   })),
 };
 
-export const LESSONS: Record<LessonId, Lesson> = { prefectures, landforms, seas, symbols, climate, industries, words };
+export const LESSONS: Record<LessonId, Lesson> = { prefectures, landforms, seas, symbols, climate, industries, flash, words };
 
 /** 教科。教材を選ぶ画面と「見つけた」の数は、教科ごとに分ける */
 export type Subject = {
@@ -288,19 +313,20 @@ export const SUBJECTS: Subject[] = [
     master: "{地図|ちず}{博士|はかせ}だ！",
     lessons: [prefectures, landforms, seas, symbols, climate, industries],
   },
-  { id: "english", name: "{英語|えいご}", master: "{英語|えいご}{博士|はかせ}だ！", lessons: [words] },
+  { id: "english", name: "{英語|えいご}", master: "{英語|えいご}{博士|はかせ}だ！", lessons: [flash, words] },
 ];
 
-/** その学年に出す教材と問題だけにした教科。中学生には、中学生用のまとまりを先にならべる */
+/** その学年に出す教材と問題だけにした教科。出す問題のない教材は除く。中学生には、中学生用のまとまりを先にならべる */
 export function subjectsFor(grade: number): Subject[] {
   const junior = isJuniorHigh(grade);
   return SUBJECTS.map((subject) => ({
     ...subject,
-    lessons: subject.lessons.map((lesson) => {
+    lessons: subject.lessons.flatMap((lesson) => {
       const groups = lesson.groups
         .filter(({ juniorHigh }) => junior || !juniorHigh)
         .toSorted((a, b) => Number(b.juniorHigh ?? false) - Number(a.juniorHigh ?? false));
-      return { ...lesson, groups, questions: lesson.questions.filter((q) => groups.some((g) => g.id === q.group)) };
+      const questions = lesson.questions.filter((q) => groups.some((g) => g.id === q.group));
+      return questions.length > 0 ? [{ ...lesson, groups, questions }] : [];
     }),
   }));
 }

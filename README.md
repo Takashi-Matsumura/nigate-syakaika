@@ -14,6 +14,7 @@
 
 ### 英語
 
+- **フラッシュ英単語**（中学生のみ、153の単語と熟語）：単語と意味が次々に流れます。覚えなくてもよく、くり返し出会って「見たことがある」英語をふやします。1セットは10語で、約1分です
 - **英単語の聞き取り**（小学生60問、中学生90問）：英語の音を聞いて意味を答え、絵とつづりで確かめます。「動物」「食べ物」「身の回り」「自然・色」があり、中学生には「中学の単語」も出ます。カタカナの読みは出しません
 
 「ニガテじゃない」は、苦手な教科を学びに変えるシリーズで、これが1作目です。
@@ -123,6 +124,8 @@ npm run deploy            # 書き出して、Cloudflare に公開する
 | `app/data/symbol-shapes.ts` | 地図記号の形 |
 | `app/data/climate.ts` | 29の町の気温と降水量、6つの気候のヒント、豆知識 |
 | `app/data/industries.ts` | 生産がいちばん多い県、漁港、工業地帯・工業地域のヒント、豆知識 |
+| `app/data/flash.ts` | フラッシュ英単語の単語、熟語、意味 |
+| `app/lib/flash.ts` | フラッシュ英単語の、1セットの選び方 |
 | `app/data/words.ts` | 英単語の意味、ヒント、豆知識 |
 | `app/components/word-picture.tsx` | 英単語の絵 |
 | `app/lib/speech.ts` | 英語の読み上げ |
@@ -151,6 +154,7 @@ npm run deploy            # 書き出して、Cloudflare に公開する
 | 気温と降水量 | [過去の気象データ検索](https://www.data.jma.go.jp/stats/etrn/index.php)（気象庁）の平年値（1991～2020年）をもとにグラフを作成 |
 | 生産がいちばん多い県 | 農林水産省の統計や、各県のページなど。くわしくは [docs/industries-sources.md](docs/industries-sources.md) |
 | 漁港の点、工業地帯・工業地域の線 | このアプリのために決めた**およその場所**。公的に決められた境界ではない |
+| フラッシュ英単語の単語 | [CEFR-J Wordlist Version 1.5](https://www.cefr-j.org/download.html)（東京外国語大学投野由紀夫研究室）の A1 レベルから選定。くわしくは [docs/english-sources.md](docs/english-sources.md) |
 | 県名・読みがな・県庁所在地・地方の区分、ヒント、豆知識 | 特定の資料からの転載ではなく、一般的な知識をもとに生成 AI（Claude）を使って書いたもの |
 
 文章中の漢字にはすべて読みを書いてあり、登録した学年に合わせてふりがなを出し分けます。
@@ -172,6 +176,7 @@ npm run deploy            # 書き出して、Cloudflare に公開する
 |---|---|---|
 | [地球地図日本](https://www.gsi.go.jp/kankyochiri/gm_jpn.html)（国土地理院） | `app/data/map.json`、`app/data/landforms.json`、`app/data/seas.json` | [国土地理院コンテンツ利用規約](https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html)（公共データ利用規約 第1.0版）。出典と、加工したことの記載が必要 |
 | [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) | `app/data/map.json` の琵琶湖 | パブリックドメイン |
+| [CEFR-J Wordlist](https://www.cefr-j.org/download.html)（東京外国語大学投野由紀夫研究室） | `app/data/flash.ts` の単語の選定 | 適切に引用すれば、研究・教育・商用で無償で使える |
 | [Zen Maru Gothic](https://github.com/googlefonts/zen-marugothic) | 画面の文字（ビルド時に取得。リポジトリには含まない） | SIL Open Font License 1.1 |
 
 出典の記載：

@@ -67,6 +67,11 @@ test("英語の読み上げは、学年が上がるほど速い", () => {
   assert.deepEqual(rates.slice(6), [1, 1, 1]);
 });
 
+test("フラッシュ英単語の見た回数は、正しい値だけを読み出す", () => {
+  data.set("nigate-janai:flash", '{"collected":[501],"bestStreak":0,"seen":{"501":3,"502":-1,"503":"2","9999":1}}');
+  assert.deepEqual(loadProgress("flash"), { collected: [501], bestStreak: 0, seen: { 501: 3 } });
+});
+
 test("ほかの学年の問題の記録は、数えないが残しておく", () => {
   saveProgress("words", { collected: [101, 501], bestStreak: 1 });
   const words = (grade: number) => subjectsFor(grade).flatMap((s) => s.lessons).find((l) => l.id === "words")!;

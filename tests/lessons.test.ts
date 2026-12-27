@@ -9,6 +9,8 @@ import seaData from "../app/data/seas.json" with { type: "json" };
 import { SEAS } from "../app/data/seas.ts";
 import { SYMBOL_SHAPES } from "../app/data/symbol-shapes.ts";
 import { SYMBOLS } from "../app/data/symbols.ts";
+import { FLASH_WORDS } from "../app/data/flash.ts";
+import { DECK_SIZE, cardsOf, pickDeck } from "../app/lib/flash.ts";
 import { WORDS } from "../app/data/words.ts";
 import { pickNext } from "../app/lib/progress.ts";
 
@@ -39,11 +41,12 @@ test("どの教材も、1つの教科に入っている", () => {
   assert.deepEqual(SUBJECTS.flatMap((s) => s.lessons), Object.values(LESSONS));
 });
 
-test("中学の単語は中学生にだけ、先頭に出る。社会はどの学年も同じ", () => {
+test("フラッシュと中学の単語は中学生にだけ、先頭に出る。社会はどの学年も同じ", () => {
   for (const grade of [1, 6, 7, 9]) {
     const [social, english] = subjectsFor(grade);
     assert.deepEqual(social.lessons.map((l) => l.questions), SUBJECTS[0].lessons.map((l) => l.questions));
-    const [{ groups, questions }] = english.lessons;
+    assert.deepEqual(english.lessons.map((l) => l.id), grade > 6 ? ["flash", "words"] : ["words"]);
+    const { groups, questions } = english.lessons.at(-1)!;
     assert.equal(groups.some((g) => g.id === "junior"), grade > 6);
     assert.equal(groups[0].id, grade > 6 ? "junior" : "animal");
     assert.equal(questions.length, WORDS.filter((w) => grade > 6 || w.kind !== "junior").length);
@@ -68,6 +71,23 @@ test("初めの2つのヒントでは答えが分からない", () => {
   for (const { name, place, feature } of [...LANDFORMS, ...SEAS, ...INDUSTRIES]) {
     for (const hint of [place, feature]) assert.ok(!plain(hint).includes(name.slice(0, 2)), `${name}: ${hint}`);
   }
+});
+
+test("フラッシュは、新しい単語に会ったことのある単語をまぜ、2周する", () => {
+  const { questions } = LESSONS.flash;
+  assert.equal(new Set(FLASH_WORDS.map((w) => w.word)).size, FLASH_WORDS.length);
+  const seen: Record<number, number> = {};
+  for (let set = 0; questions.some(({ id }) => !seen[id]); set++) {
+    assert.ok(set < 40);
+    const deck = pickDeck(questions, seen);
+    assert.equal(new Set(deck).size, DECK_SIZE);
+    if (set > 0) assert.ok(deck.filter(({ id }) => seen[id]).length >= 3);
+    const cards = cardsOf(deck);
+    assert.equal(cards.length, DECK_SIZE * 2);
+    cards.forEach(({ question }, i) => assert.notEqual(question, cards[i - 1]?.question));
+    for (const { question } of cards) seen[question.id] = (seen[question.id] ?? 0) + 1;
+  }
+  assert.equal(pickDeck(questions, seen).length, DECK_SIZE);
 });
 
 test("英単語は重ならず、最初のヒントに答えがない", () => {

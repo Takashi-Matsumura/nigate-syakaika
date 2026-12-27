@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 import { type Profile, deleteProfile, loadProfile, saveProfile } from "../lib/profile";
 import { type Progress, deleteProgress, loadProgress, saveProgress } from "../lib/progress";
 import { type Lesson, SUBJECTS, subjectsFor } from "../data/lessons";
+import { Flash } from "./flash";
 import { Furigana, GradeContext } from "./furigana";
 import { LessonHome, LessonPractice } from "./lesson-select";
 import { Quiz } from "./quiz";
@@ -89,9 +90,10 @@ function Main() {
     );
   }
 
+  const Play = lesson.flash ? Flash : Quiz;
   return (
     <GradeContext value={profile.grade}>
-      <Quiz
+      <Play
         lesson={lesson}
         group={screen.group}
         player={profile}

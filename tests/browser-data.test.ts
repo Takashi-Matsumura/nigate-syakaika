@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
+import { canRead } from "../app/lib/kanji.ts";
 import {
   type Profile,
   createPasskey,
@@ -48,8 +49,17 @@ test("登録と記録は、保存して読み出し、消せる", async () => {
   assert.equal(data.size, 0);
 });
 
+test("中学生は、小学校で習わない漢字にだけふりがながいる", async () => {
+  const profile: Profile = { name: "テスト", avatar: "book", grade: 7, passkey: await createPasskey("0123") };
+  saveProfile(profile);
+  assert.deepEqual(loadProfile(), profile);
+  assert.equal(canRead("論", 6), true);
+  assert.equal(canRead("論", 7), true);
+  assert.equal(canRead("琵琶湖", 7), false);
+});
+
 test("こわれた値は使わない", () => {
-  for (const bad of ["{", "null", "[]", '{"name":"a","avatar":"book","grade":7,"passkey":{"salt":"","hash":""}}', '{"name":"a","avatar":1,"grade":4}']) {
+  for (const bad of ["{", "null", "[]", '{"name":"a","avatar":"book","grade":8,"passkey":{"salt":"","hash":""}}', '{"name":"a","avatar":1,"grade":4}']) {
     data.set("nigate-janai:profile", bad);
     assert.equal(loadProfile(), null);
   }

@@ -40,7 +40,7 @@
 
 ## 使い方
 
-1. 初めてならニックネーム、学年、キャラクター（5つから1つ）、4けたのパスキーを登録する。2回目からはパスキーを入れる
+1. 初めてならニックネーム、学年（小学1〜6年生か中学生）、キャラクター（5つから1つ）、4けたのパスキーを登録する。2回目からはパスキーを入れる
 2. 教材を選ぶ
 3. 地図や絵、グラフを見て、声に出して答える
 4. 「答えを見る」で、答えを確かめる
@@ -104,7 +104,7 @@ npm run deploy            # 書き出して、Cloudflare に公開する
 | 場所 | 内容 |
 |---|---|
 | `app/components/` | タイトル画面、教材を選ぶ画面、クイズ、地図 |
-| `app/data/lessons.ts` | 教材の一覧。どの教材も同じ形の問題にそろえる |
+| `app/data/lessons.ts` | 教科と教材の一覧。どの教材も同じ形の問題にそろえる |
 | `app/data/prefectures.ts` | 県名、ヒント、豆知識 |
 | `app/data/landforms.ts` | 山・川・平野などの名前、ヒント、豆知識 |
 | `app/data/seas.ts` | 海・島・半島・湾などの名前、ヒント、豆知識 |
@@ -144,7 +144,7 @@ npm run deploy            # 書き出して、Cloudflare に公開する
 - `{!那覇市|なはし}`：固有名詞。学年に関係なく、必ずふりがなを付ける
 - `{漢字|かんじ}`：それ以外の言葉。その学年までに習わない漢字があるときだけ付ける
 
-学年の判断には、小学校学習指導要領（平成29年告示）の学年別漢字配当表（`app/lib/kanji.ts`）を使っています。
+中学生には、小学校で習わない漢字にだけふりがなを付けます。学年の判断には、小学校学習指導要領（平成29年告示）の学年別漢字配当表（`app/lib/kanji.ts`）を使っています。
 
 豆知識とヒントは、2026年12月に資料と照合しました。多くは、ウェブ検索の結果に出た内容での確認です。出典と、確認した日の記録は、都道府県が [docs/trivia-sources.md](docs/trivia-sources.md)、山・川・平野が [docs/landforms-sources.md](docs/landforms-sources.md)、海・島・半島が [docs/seas-sources.md](docs/seas-sources.md)、地図記号が [docs/symbols-sources.md](docs/symbols-sources.md)、気候グラフが [docs/climate-sources.md](docs/climate-sources.md)、産業が [docs/industries-sources.md](docs/industries-sources.md) にあります。「日本一」や面積、生産量などは、年によって変わることもあります。
 まちがいを見つけたら、Issue で教えてください。

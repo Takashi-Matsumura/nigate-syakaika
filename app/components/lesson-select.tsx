@@ -1,4 +1,4 @@
-import { LESSONS, type Lesson } from "../data/lessons";
+import { type Lesson, SUBJECTS, type Subject } from "../data/lessons";
 import type { Profile } from "../lib/profile";
 import { loadProgress } from "../lib/progress";
 import { Avatar } from "./avatar";
@@ -7,6 +7,8 @@ import { LessonIcon } from "./lesson-icon";
 
 type HomeProps = {
   player: Profile;
+  subject: Subject;
+  onSubject: (subject: Subject) => void;
   onSelect: (lesson: Lesson) => void;
   onBack: () => void;
 };
@@ -21,7 +23,7 @@ const Count = ({ found, total }: { found: number; total: number }) => (
 );
 
 /** 教材のアイコンがならぶ画面 */
-export function LessonHome({ player, onSelect, onBack }: HomeProps) {
+export function LessonHome({ player, subject, onSubject, onSelect, onBack }: HomeProps) {
   return (
     <main className="lesson-select">
       <header>
@@ -31,8 +33,26 @@ export function LessonHome({ player, onSelect, onBack }: HomeProps) {
         </h1>
       </header>
 
+      {SUBJECTS.length > 1 && (
+        <fieldset className="subjects">
+          <legend className="sr-only">教科</legend>
+          {SUBJECTS.map((s) => (
+            <label key={s.id}>
+              <input
+                type="radio"
+                name="subject"
+                className="sr-only"
+                checked={s.id === subject.id}
+                onChange={() => onSubject(s)}
+              />
+              <Furigana text={s.name} />
+            </label>
+          ))}
+        </fieldset>
+      )}
+
       <ul className="lesson-grid">
-        {Object.values(LESSONS).map((lesson) => (
+        {subject.lessons.map((lesson) => (
           <li key={lesson.id}>
             <button type="button" className="lesson-app" onClick={() => onSelect(lesson)}>
               <LessonIcon id={lesson.id} />

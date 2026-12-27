@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { type Lesson, type LessonId, nameWithKana } from "../data/lessons";
+import { type Lesson, type LessonId, nameWithKana, subjectOf } from "../data/lessons";
 import {
   type Progress,
   type Retry,
@@ -59,8 +59,8 @@ export function Footer({ lessonId }: { lessonId?: LessonId }) {
   );
 }
 
-function streakMessage(streak: number) {
-  if (streak >= 10) return "{地図|ちず}{博士|はかせ}だ！";
+function streakMessage(streak: number, master: string) {
+  if (streak >= 10) return master;
   if (streak >= 5) return "すごい{勢|いきお}い！";
   if (streak >= 3) return "いい{調子|ちょうし}！";
   return "やったね！";
@@ -354,7 +354,7 @@ export function Quiz({ lesson, group, player, initialProgress, onSave, onExit }:
                     ? "だいじょうぶ、また{出|で}るよ"
                     : complete
                       ? allDone
-                      : streakMessage(streak)
+                      : streakMessage(streak, subjectOf(lesson).master)
                 }
               />
             </h2>

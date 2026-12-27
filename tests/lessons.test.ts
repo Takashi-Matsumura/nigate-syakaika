@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CLIMATES, CLIMATE_ZONES } from "../app/data/climate.ts";
+import { INDUSTRIES } from "../app/data/industries.ts";
 import landformData from "../app/data/landforms.json" with { type: "json" };
 import { LANDFORMS } from "../app/data/landforms.ts";
 import { LESSONS } from "../app/data/lessons.ts";
@@ -46,7 +47,7 @@ test("初めの2つのヒントでは答えが分からない", () => {
     for (const hint of [look, reason]) assert.ok(!plain(hint).includes(name.slice(0, 2)), `${name}: ${hint}`);
   for (const { name, about, form } of SYMBOLS)
     for (const hint of [about, form]) assert.ok(!plain(hint).includes(name.slice(0, 2)), `${name}: ${hint}`);
-  for (const { name, place, feature } of [...LANDFORMS, ...SEAS]) {
+  for (const { name, place, feature } of [...LANDFORMS, ...SEAS, ...INDUSTRIES]) {
     for (const hint of [place, feature]) assert.ok(!plain(hint).includes(name.slice(0, 2)), `${name}: ${hint}`);
   }
 });

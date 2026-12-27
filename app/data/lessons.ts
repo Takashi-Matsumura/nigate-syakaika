@@ -1,4 +1,5 @@
 import { CLIMATES, CLIMATE_ZONES } from "./climate.ts";
+import { INDUSTRIES, INDUSTRY_KINDS } from "./industries.ts";
 import { LANDFORMS, LANDFORM_KINDS } from "./landforms.ts";
 import { PREFECTURES, REGIONS, hintsFor } from "./prefectures.ts";
 import { SEAS, SEA_KINDS } from "./seas.ts";
@@ -24,7 +25,7 @@ export type Question = {
 /** 問題のまとまり。「私の地図」で、まとまりごとに色と数を出す */
 export type Group = { id: string; name: string; color: string };
 
-export type LessonId = "prefectures" | "landforms" | "seas" | "symbols" | "climate";
+export type LessonId = "prefectures" | "landforms" | "seas" | "symbols" | "climate" | "industries";
 
 export type Lesson = {
   /** 記録の保存先の名前にもなるので、あとから変えない */
@@ -46,6 +47,14 @@ export type Lesson = {
 };
 
 const MAP = "{地図|ちず}";
+
+/** 絵の下ではかなで書く作物の、文章の中での書き方 */
+const PRODUCT_LABELS: Record<string, string> = {
+  おこめ: "お{米|こめ}",
+  おちゃ: "お{茶|ちゃ}",
+  ぎゅうにゅう: "{牛|ぎゅう}にゅう",
+  "かき（貝）": "かき（{貝|かい}）",
+};
 
 const OFFICE_KANA: Record<string, string> = {
   都: "とちょう",
@@ -191,6 +200,37 @@ const climate: Lesson = {
   }),
 };
 
-export const LESSONS: Record<LessonId, Lesson> = { prefectures, landforms, seas, symbols, climate };
+const industries: Lesson = {
+  id: "industries",
+  title: "{産業|さんぎょう}のさかんな{所|ところ}",
+  short: "{産業|さんぎょう}",
+  about: "{農業|のうぎょう}・{水産業|すいさんぎょう}・{工業|こうぎょう}のさかんな{所|ところ}を{当|あ}てよう",
+  everything: "{産業|さんぎょう}",
+  thing: MAP,
+  practice: true,
+  groups: INDUSTRY_KINDS.map(({ id, name }) => ({ id, name, color: `var(--kind-${id})` })),
+  questions: INDUSTRIES.map((industry) => ({
+    id: industry.id,
+    name: industry.name,
+    kana: industry.kana,
+    level: industry.level,
+    group: industry.kind,
+    ask:
+      "product" in industry
+        ? "{生産|せいさん}{日本一|にほんいち}の{都道府県|とどうふけん}は？"
+        : industry.kind === "fish"
+          ? "この{漁港|ぎょこう}がある{町|まち}は？"
+          : industry.name.endsWith("地帯")
+            ? "ここは、{何|なに}{工業地帯|こうぎょうちたい}？"
+            : "ここは、{何|なに}{工業地域|こうぎょうちいき}？",
+    // 工業のさかんな範囲に、公的に決まった線はない
+    lead: industry.kind === "factory" ? "{赤|あか}い{線|せん}は、およその{場所|ばしょ}だよ。" : undefined,
+    note: "product" in industry ? `${PRODUCT_LABELS[industry.product] ?? industry.product}の{生産|せいさん}が{日本一|にほんいち}` : industry.place,
+    hints: placeHints(industry),
+    trivia: industry.trivia,
+  })),
+};
+
+export const LESSONS: Record<LessonId, Lesson> = { prefectures, landforms, seas, symbols, climate, industries };
 
 export const nameWithKana = ({ name, kana }: { name: string; kana: string }) => `{!${name}|${kana}}`;

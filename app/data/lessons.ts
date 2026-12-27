@@ -1,3 +1,4 @@
+import { isJuniorHigh } from "../lib/profile.ts";
 import { CLIMATES, CLIMATE_ZONES } from "./climate.ts";
 import { INDUSTRIES, INDUSTRY_KINDS } from "./industries.ts";
 import { LANDFORMS, LANDFORM_KINDS } from "./landforms.ts";
@@ -25,7 +26,13 @@ export type Question = {
 };
 
 /** 問題のまとまり。「私の地図」で、まとまりごとに色と数を出す */
-export type Group = { id: string; name: string; color: string };
+export type Group = {
+  id: string;
+  name: string;
+  color: string;
+  /** 中学生にだけ出すか */
+  juniorHigh?: boolean;
+};
 
 export type LessonId = "prefectures" | "landforms" | "seas" | "symbols" | "climate" | "industries" | "words";
 
@@ -245,7 +252,7 @@ const words: Lesson = {
   look: "{音|おと}をまねして、{声|こえ}に{出|だ}して{言|い}ってみよう。",
   practice: true,
   sound: true,
-  groups: WORD_KINDS.map(({ id, name }) => ({ id, name, color: `var(--kind-${id})` })),
+  groups: WORD_KINDS.map(({ id, name, juniorHigh }) => ({ id, name, juniorHigh, color: `var(--kind-${id})` })),
   questions: WORDS.map(({ id, word, meaning, kana, level, kind, about, trivia }) => ({
     id,
     name: word,
@@ -284,6 +291,20 @@ export const SUBJECTS: Subject[] = [
   { id: "english", name: "{英語|えいご}", master: "{英語|えいご}{博士|はかせ}だ！", lessons: [words] },
 ];
 
-export const subjectOf = (lesson: Lesson) => SUBJECTS.find(({ lessons }) => lessons.includes(lesson))!;
+/** その学年に出す教材と問題だけにした教科。中学生には、中学生用のまとまりを先にならべる */
+export function subjectsFor(grade: number): Subject[] {
+  const junior = isJuniorHigh(grade);
+  return SUBJECTS.map((subject) => ({
+    ...subject,
+    lessons: subject.lessons.map((lesson) => {
+      const groups = lesson.groups
+        .filter(({ juniorHigh }) => junior || !juniorHigh)
+        .toSorted((a, b) => Number(b.juniorHigh ?? false) - Number(a.juniorHigh ?? false));
+      return { ...lesson, groups, questions: lesson.questions.filter((q) => groups.some((g) => g.id === q.group)) };
+    }),
+  }));
+}
+
+export const subjectOf = ({ id }: Lesson) => SUBJECTS.find(({ lessons }) => lessons.some((l) => l.id === id))!;
 
 export const nameWithKana = ({ name, kana }: { name: string; kana?: string }) => (kana ? `{!${name}|${kana}}` : name);

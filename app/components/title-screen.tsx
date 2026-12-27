@@ -1,16 +1,17 @@
 import { type FormEvent, type ReactNode, useState } from "react";
 import { CHARACTERS, type CharacterId } from "../data/characters";
-import { SUBJECTS, type Subject } from "../data/lessons";
+import { type Subject, subjectsFor } from "../data/lessons";
 import {
+  ELEMENTARY,
   GRADES,
-  JUNIOR_HIGH,
   MAX_NAME_LENGTH,
   PASSKEY_PATTERN,
   type Profile,
   createPasskey,
+  isJuniorHigh,
   matchesPasskey,
 } from "../lib/profile";
-import { loadProgress } from "../lib/progress";
+import { countFound } from "../lib/progress";
 import { Avatar } from "./avatar";
 import { Furigana, GradeContext } from "./furigana";
 import { Footer } from "./quiz";
@@ -37,7 +38,7 @@ const TITLE = ["ニガテ", "じゃない"];
 
 /** 教科のすべての教材で見つけた数と、問題の数 */
 const countOf = ({ lessons }: Subject) => ({
-  found: lessons.reduce((sum, { id }) => sum + loadProgress(id).collected.length, 0),
+  found: lessons.reduce((sum, lesson) => sum + countFound(lesson), 0),
   total: lessons.reduce((sum, { questions }) => sum + questions.length, 0),
 });
 
@@ -96,7 +97,7 @@ export function TitleScreen({ profile, onSave, onPlay, onDelete }: Props) {
             <Avatar id={profile.avatar} follow />
             <h2>{profile.name}</h2>
             <div>
-              {SUBJECTS.map((subject) => {
+              {subjectsFor(profile.grade).map((subject) => {
                 const { found, total } = countOf(subject);
                 return (
                   <p key={subject.id}>
@@ -287,7 +288,7 @@ function ProfileForm({ draft, onSubmit, onCancel }: ProfileFormProps) {
             <Furigana text="{今|いま}、{何年生|なんねんせい}？" />
           </legend>
           {GRADES.map((value) => (
-            <label key={value}>
+            <label key={value} data-junior={isJuniorHigh(value)}>
               <input
                 type="radio"
                 name="grade"
@@ -297,9 +298,9 @@ function ProfileForm({ draft, onSubmit, onCancel }: ProfileFormProps) {
                   setGrade(value);
                   setError(null);
                 }}
-                aria-label={value === JUNIOR_HIGH ? "中学生" : `${value}年生`}
+                aria-label={isJuniorHigh(value) ? `中学${value - ELEMENTARY}年生` : `${value}年生`}
               />
-              {value === JUNIOR_HIGH ? <Furigana text="{中学生|ちゅうがくせい}" /> : value}
+              {isJuniorHigh(value) ? <Furigana text={`{中|ちゅう}${value - ELEMENTARY}`} /> : value}
             </label>
           ))}
         </fieldset>

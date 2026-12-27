@@ -11,7 +11,8 @@ import {
   saveProfile,
 } from "../app/lib/profile.ts";
 import { rateFor } from "../app/lib/speech.ts";
-import { deleteProgress, loadProgress, saveProgress } from "../app/lib/progress.ts";
+import { subjectsFor } from "../app/data/lessons.ts";
+import { countFound, deleteProgress, loadProgress, saveProgress } from "../app/lib/progress.ts";
 
 const data = new Map<string, string>();
 let full = false;
@@ -57,16 +58,25 @@ test("中学生は、小学校で習わない漢字にだけふりがながい�
   assert.deepEqual(loadProfile(), profile);
   assert.equal(canRead("論", 6), true);
   assert.equal(canRead("論", 7), true);
-  assert.equal(canRead("琵琶湖", 7), false);
+  for (const grade of [7, 8, 9]) assert.equal(canRead("琵琶湖", grade), false);
 });
 
 test("英語の読み上げは、学年が上がるほど速い", () => {
   const rates = GRADES.map(rateFor);
-  assert.ok(rates.every((rate, i) => rate >= 0.5 && rate <= 1 && (i === 0 || rate > rates[i - 1])));
+  assert.ok(rates.slice(0, 7).every((rate, i) => rate >= 0.5 && (i === 0 || rate > rates[i - 1])));
+  assert.deepEqual(rates.slice(6), [1, 1, 1]);
+});
+
+test("ほかの学年の問題の記録は、数えないが残しておく", () => {
+  saveProgress("words", { collected: [101, 501], bestStreak: 1 });
+  const words = (grade: number) => subjectsFor(grade).flatMap((s) => s.lessons).find((l) => l.id === "words")!;
+  assert.equal(countFound(words(4)), 1);
+  assert.equal(countFound(words(7)), 2);
+  assert.deepEqual(loadProgress("words").collected, [101, 501]);
 });
 
 test("こわれた値は使わない", () => {
-  for (const bad of ["{", "null", "[]", '{"name":"a","avatar":"book","grade":8,"passkey":{"salt":"","hash":""}}', '{"name":"a","avatar":1,"grade":4}']) {
+  for (const bad of ["{", "null", "[]", '{"name":"a","avatar":"book","grade":10,"passkey":{"salt":"","hash":""}}', '{"name":"a","avatar":1,"grade":4}']) {
     data.set("nigate-janai:profile", bad);
     assert.equal(loadProfile(), null);
   }

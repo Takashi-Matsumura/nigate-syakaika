@@ -1205,9 +1205,12 @@ rt {
   cursor: pointer;
 }
 
-/* 中学生は、1〜6年生の下に横いっぱいでならべる */
-.grades label:last-child {
-  grid-column: 1 / -1;
+/* 中学生は、1〜6年生の下に3つならべる */
+.grades label[data-junior="true"] {
+  display: block;
+  grid-column: span 2;
+  line-height: 42px;
+  text-align: center;
 }
 
 .grades label:has(:checked) {

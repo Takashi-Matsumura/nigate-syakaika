@@ -13,12 +13,28 @@ import { Furigana, plainText } from "./furigana";
 import { JapanStage } from "./japan-stage";
 import { LandformStage } from "./landform-stage";
 import { SeaStage } from "./sea-stage";
+import { SymbolStage } from "./symbol-stage";
 
-const STAGES = { prefectures: JapanStage, landforms: LandformStage, seas: SeaStage };
+const STAGES = { prefectures: JapanStage, landforms: LandformStage, seas: SeaStage, symbols: SymbolStage };
 
 type Phase = "asking" | "revealed" | "known" | "unknown";
 
-export function Footer() {
+export function Footer({ symbols = false }: { symbols?: boolean }) {
+  if (symbols)
+    return (
+      <footer>
+        記号：
+        <a
+          href="https://www.gsi.go.jp/kohokocho/map-sign-tizukigou-2022-itiran.html"
+          target="_blank"
+          rel="noreferrer"
+        >
+          「地図記号一覧」（国土地理院）
+        </a>
+        をもとに作図。
+        <small className="copyright">© 2026 Takashi Matsumura</small>
+      </footer>
+    );
   return (
     <footer>
       地図：
@@ -53,6 +69,7 @@ export function Quiz({ lesson, group, player, initialProgress, onSave, onExit }:
   const questions = lesson.questions.filter((q) => !group || q.group === group);
   const total = questions.length;
   const allDone = `${group ? groups[0].name : lesson.everything} {全部|ぜんぶ}{達成|たっせい}！`;
+  const mine = `{私|わたし}の${lesson.thing}`;
   const Stage = STAGES[lesson.id];
 
   const [progress, setProgress] = useState(initialProgress);
@@ -203,7 +220,7 @@ export function Quiz({ lesson, group, player, initialProgress, onSave, onExit }:
             </span>
           </button>
           <button type="button" className="btn btn-quiet" onClick={mapOpen ? closeMap : () => setMapOpen(true)}>
-            <Furigana text={mapOpen ? "クイズにもどる" : "{私|わたし}の{地図|ちず}"} /> <kbd>M</kbd>
+            <Furigana text={mapOpen ? "クイズにもどる" : mine} /> <kbd>M</kbd>
           </button>
         </header>
 
@@ -228,11 +245,11 @@ export function Quiz({ lesson, group, player, initialProgress, onSave, onExit }:
         {confirmReset ? (
           <div className="panel-body" key="reset" data-pair="true">
             <h2>
-              <Furigana text="{地図|ちず}をリセットする？" />
+              <Furigana text={`${lesson.thing}をリセットする？`} />
             </h2>
             <p>
               <Furigana
-                text={`${group ? groups[0].name : "{地図|ちず}"}の{色|いろ}が{全部|ぜんぶ}{消|き}えて、{最初|さいしょ}からちょうせんできるよ。「{最高|さいこう} ${bestStreak}{連続|れんぞく}」の{記録|きろく}は{残|のこ}るよ。`}
+                text={`${group ? groups[0].name : lesson.thing}の{色|いろ}が{全部|ぜんぶ}{消|き}えて、{最初|さいしょ}からちょうせんできるよ。「{最高|さいこう} ${bestStreak}{連続|れんぞく}」の{記録|きろく}は{残|のこ}るよ。`}
               />
             </p>
             <div className="actions">
@@ -246,7 +263,7 @@ export function Quiz({ lesson, group, player, initialProgress, onSave, onExit }:
           </div>
         ) : mapOpen ? (
           <div className="panel-body" key="map">
-            <h2><Furigana text={complete ? allDone : "{私|わたし}の{地図|ちず}"} /></h2>
+            <h2><Furigana text={complete ? allDone : mine} /></h2>
             <ul className="regions">
               {groups.map(({ id, name, color }) => {
                 const all = questions.filter((q) => q.group === id);
@@ -305,7 +322,7 @@ export function Quiz({ lesson, group, player, initialProgress, onSave, onExit }:
               <Furigana text="{答|こた}えは{合|あ}っていた？" />
             </h2>
             <p>
-              <Furigana text="{地図|ちず}のどこにあるかも、{見|み}ておこう。" />
+              <Furigana text={lesson.look ?? "{地図|ちず}のどこにあるかも、{見|み}ておこう。"} />
             </p>
             <div className="actions">
               <button type="button" className="btn btn-main" onClick={() => judge(true)}>
@@ -350,7 +367,7 @@ export function Quiz({ lesson, group, player, initialProgress, onSave, onExit }:
           </div>
         )}
 
-        <Footer />
+        <Footer symbols={lesson.id === "symbols"} />
       </aside>
     </main>
   );

@@ -38,6 +38,10 @@
   --kind-island: oklch(62% 0.16 50);
   --kind-peninsula: oklch(56% 0.18 310);
   --kind-bay: oklch(58% 0.12 185);
+  --kind-building: oklch(50% 0.16 255);
+  --kind-sight: oklch(55% 0.18 25);
+  --kind-landmark: oklch(52% 0.18 310);
+  --kind-field: oklch(52% 0.13 150);
 
   --chara-green: oklch(74% 0.13 160);
   --chara-blue: oklch(72% 0.12 255);
@@ -247,6 +251,33 @@ body {
   stroke-width: 12;
 }
 
+/* ---- 地図記号 ---- */
+.game[data-lesson="symbols"] .stage {
+  background-color: var(--lowland);
+  background-image:
+    repeating-linear-gradient(0deg, var(--relief-0) 0 2px, transparent 2px 96px),
+    repeating-linear-gradient(90deg, var(--relief-0) 0 2px, transparent 2px 96px);
+}
+
+.symbol-cell {
+  fill: var(--paper);
+  fill-opacity: 0.45;
+}
+
+.symbol-cell[data-done="true"] {
+  fill-opacity: 1;
+}
+
+/* 答えを下に出すあいだ、記号の札は小さくなって上へよける */
+.symbol-card {
+  transform-origin: 50% 0;
+  transition: transform 700ms var(--ease-in-out);
+}
+
+.symbol-card[data-revealed="true"] {
+  transform: scale(0.66);
+}
+
 /* 答えは、海が広くあいている右下に出す */
 .answer {
   position: absolute;
@@ -263,6 +294,10 @@ body {
 .game[data-lesson="seas"] .answer-capital {
   max-width: 11em;
   margin-inline: auto;
+}
+
+.game[data-lesson="symbols"] .answer {
+  inset: auto 4% 5%;
 }
 
 .answer-kana,
@@ -1283,6 +1318,14 @@ kbd {
     inset: 10px auto auto 12px;
   }
 
+  .game[data-lesson="symbols"] .answer {
+    inset: auto 8px 8px;
+  }
+
+  .symbol-card[data-revealed="true"] {
+    transform: scale(0.56);
+  }
+
   .answer-name {
     font-size: clamp(2rem, 9.5vw, 3.5rem);
   }
@@ -1378,6 +1421,10 @@ kbd {
 
 /* はばのせまいスマホでは、答えが地図にかからないように小さくする */
 @media (max-width: 374px) {
+  .symbol-card[data-revealed="true"] {
+    transform: scale(0.44);
+  }
+
   .game[data-lesson="seas"] .answer-name {
     font-size: 1.5rem;
   }
@@ -1403,7 +1450,8 @@ kbd {
     animation: none;
   }
 
-  .landforms {
+  .landforms,
+  .symbol-card {
     transition: none;
   }
 

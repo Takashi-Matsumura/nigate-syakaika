@@ -465,6 +465,35 @@ body {
   line-height: 1.6;
 }
 
+/* 教科の切り替え */
+.subjects {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--paper);
+}
+
+.subjects label {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border-radius: 12px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.subjects label:has(:checked) {
+  background: var(--sun);
+}
+
+.subjects label:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
 /* スマホのホーム画面のように、アイコンをならべる */
 .lesson-grid {
   display: grid;
@@ -1135,6 +1164,11 @@ rt {
   font-weight: 900;
   background: var(--paper);
   cursor: pointer;
+}
+
+/* 中学生は、1〜6年生の下に横いっぱいでならべる */
+.grades label:last-child {
+  grid-column: 1 / -1;
 }
 
 .grades label:has(:checked) {

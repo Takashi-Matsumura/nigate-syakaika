@@ -233,4 +233,24 @@ const industries: Lesson = {
 
 export const LESSONS: Record<LessonId, Lesson> = { prefectures, landforms, seas, symbols, climate, industries };
 
+/** 教科。教材を選ぶ画面と「見つけた」の数は、教科ごとに分ける */
+export type Subject = {
+  id: "social";
+  name: string;
+  /** 10問続けて分かったときのほめ言葉 */
+  master: string;
+  lessons: Lesson[];
+};
+
+export const SUBJECTS: Subject[] = [
+  {
+    id: "social",
+    name: "{社会|しゃかい}",
+    master: "{地図|ちず}{博士|はかせ}だ！",
+    lessons: [prefectures, landforms, seas, symbols, climate, industries],
+  },
+];
+
+export const subjectOf = (lesson: Lesson) => SUBJECTS.find(({ lessons }) => lessons.includes(lesson))!;
+
 export const nameWithKana = ({ name, kana }: { name: string; kana: string }) => `{!${name}|${kana}}`;

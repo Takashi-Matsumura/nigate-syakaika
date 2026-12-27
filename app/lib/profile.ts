@@ -4,7 +4,7 @@ import { CHARACTERS, type CharacterId, isCharacterId } from "../data/characters.
 export type Profile = {
   name: string;
   avatar: CharacterId;
-  /** 1〜6年生 */
+  /** 1〜6年生。7 は中学生 */
   grade: number;
   passkey: Passkey;
 };
@@ -13,7 +13,8 @@ export type Profile = {
 export type Passkey = { salt: string; hash: string };
 
 export const MAX_NAME_LENGTH = 8;
-export const GRADES = [1, 2, 3, 4, 5, 6];
+export const JUNIOR_HIGH = 7;
+export const GRADES = [1, 2, 3, 4, 5, 6, JUNIOR_HIGH];
 export const PASSKEY_PATTERN = /^[0-9]{4}$/;
 
 const KEY = "nigate-janai:profile";

@@ -4,7 +4,7 @@ import { CLIMATES, CLIMATE_ZONES } from "../app/data/climate.ts";
 import { INDUSTRIES } from "../app/data/industries.ts";
 import landformData from "../app/data/landforms.json" with { type: "json" };
 import { LANDFORMS } from "../app/data/landforms.ts";
-import { LESSONS } from "../app/data/lessons.ts";
+import { LESSONS, SUBJECTS } from "../app/data/lessons.ts";
 import seaData from "../app/data/seas.json" with { type: "json" };
 import { SEAS } from "../app/data/seas.ts";
 import { SYMBOL_SHAPES } from "../app/data/symbol-shapes.ts";
@@ -14,6 +14,8 @@ import { pickNext } from "../app/lib/progress.ts";
 const plain = (text: string) => text.replace(/\{!?([^|{}]+)\|[^|{}]+\}/g, "$1");
 
 test("漢字には、すべてふりがながある", () => {
+  for (const { name, master } of SUBJECTS)
+    assert.doesNotMatch(`${name}${master}`.replace(/\{!?[^|{}]+\|[ぁ-んァ-ヶー]+\}/g, ""), /[\p{Script=Han}{}|]/u);
   for (const lesson of Object.values(LESSONS)) {
     const texts = [
       lesson.title,
@@ -30,6 +32,10 @@ test("漢字には、すべてふりがながある", () => {
       assert.doesNotMatch(rest, /[\p{Script=Han}{}|]/u, text);
     }
   }
+});
+
+test("どの教材も、1つの教科に入っている", () => {
+  assert.deepEqual(SUBJECTS.flatMap((s) => s.lessons), Object.values(LESSONS));
 });
 
 test("問題の番号は重ならず、地図や記号にはすべて形がある", () => {

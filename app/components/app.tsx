@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { type Profile, deleteProfile, loadProfile, saveProfile } from "../lib/profile";
 import { type Progress, deleteProgress, loadProgress, saveProgress } from "../lib/progress";
-import type { Lesson } from "../data/lessons";
+import { type Lesson, SUBJECTS } from "../data/lessons";
 import { Furigana, GradeContext } from "./furigana";
 import { LessonHome, LessonPractice } from "./lesson-select";
 import { Quiz } from "./quiz";
@@ -27,6 +27,8 @@ export function App() {
 function Main() {
   const [profile, setProfile] = useState(loadProfile);
   const [screen, setScreen] = useState<Screen>({ name: "title" });
+  /** 教材からもどったときも、同じ教科を開いておく */
+  const [subject, setSubject] = useState(SUBJECTS[0]);
   const [saveFailed, setSaveFailed] = useState(false);
 
   const save = (next: Profile) => {
@@ -61,7 +63,13 @@ function Main() {
   if (screen.name === "home") {
     return (
       <GradeContext value={profile.grade}>
-        <LessonHome player={profile} onSelect={open} onBack={() => setScreen({ name: "title" })} />
+        <LessonHome
+          player={profile}
+          subject={subject}
+          onSubject={setSubject}
+          onSelect={open}
+          onBack={() => setScreen({ name: "title" })}
+        />
       </GradeContext>
     );
   }

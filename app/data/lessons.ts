@@ -18,6 +18,8 @@ export type Question = {
   /** 1 から順に出題する */
   level: 1 | 2 | 3;
   group: string;
+  /** まとまりの中で、中学生にだけ出すか */
+  juniorHigh?: boolean;
   ask: string;
   /** 絵や音のかわりに見せる日本語。これを見て英語で言う */
   prompt?: string;
@@ -415,18 +417,19 @@ const itWords: Lesson = {
   look: "{絵|え}が、{本当|ほんとう}の{場面|ばめん}に{変|か}わったよ。どこがにているかな？",
   practice: true,
   groups: IT_KINDS.map(({ id, name }) => ({ id, name, color: `var(--kind-${id})` })),
-  questions: IT_WORDS.map(({ id, kind, name, kana, level, ask, about, like, scene, trivia }) => ({
+  questions: IT_WORDS.map(({ id, kind, name, kana, level, juniorHigh, ask, about, like, scene, trivia }) => ({
     id,
     name,
     kana,
     level,
     group: kind,
+    juniorHigh,
     ask,
     note: about,
     hints: [
       { label: "たとえると", text: like },
       { label: "{使|つか}う{場面|ばめん}", text: scene },
-      { label: "{最初|さいしょ}の{文字|もじ}", text: `「${(kana ?? name)[0]}」から{始|はじ}まる` },
+      { label: "{最初|さいしょ}の{文字|もじ}", text: `「${(/^[A-Z]/.test(name) ? name : (kana ?? name))[0]}」から{始|はじ}まる` },
     ],
     trivia,
   })),
@@ -463,7 +466,7 @@ export function subjectsFor(grade: number): Subject[] {
       const groups = lesson.groups
         .filter(({ juniorHigh }) => junior || !juniorHigh)
         .toSorted((a, b) => Number(b.juniorHigh ?? false) - Number(a.juniorHigh ?? false));
-      const questions = lesson.questions.filter((q) => groups.some((g) => g.id === q.group));
+      const questions = lesson.questions.filter((q) => (junior || !q.juniorHigh) && groups.some((g) => g.id === q.group));
       return questions.length > 0 ? [{ ...lesson, groups, questions }] : [];
     }),
   }));

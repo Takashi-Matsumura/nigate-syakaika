@@ -1,9 +1,12 @@
 import { LESSONS, type Lesson, type LessonId, type Question } from "../data/lessons.ts";
+import type { Seen } from "./flash.ts";
 
 export type Progress = {
   /** 「分かった」になった問題の id */
   collected: number[];
   bestStreak: number;
+  /** フラッシュ英単語で、単語ごとに見た回数 */
+  seen?: Seen;
 };
 
 export const EMPTY_PROGRESS: Progress = { collected: [], bestStreak: 0 };
@@ -11,10 +14,17 @@ export const EMPTY_PROGRESS: Progress = { collected: [], bestStreak: 0 };
 /** 記録は教材ごとに分ける */
 const keyOf = (lesson: LessonId) => `nigate-janai:${lesson}`;
 
+const cleanSeen = (lesson: LessonId, seen: Record<string, unknown>): Seen =>
+  Object.fromEntries(
+    LESSONS[lesson].questions
+      .map(({ id }) => [id, seen[id]] as const)
+      .filter((entry): entry is [number, number] => Number.isSafeInteger(entry[1]) && (entry[1] as number) > 0),
+  );
+
 /** 保存されていた値を、正しい進み具合だけにする */
 function cleanProgress(lesson: LessonId, value: unknown): Progress {
   if (typeof value !== "object" || value === null) return EMPTY_PROGRESS;
-  const { collected, bestStreak } = value as Record<string, unknown>;
+  const { collected, bestStreak, seen } = value as Record<string, unknown>;
   return {
     collected: Array.isArray(collected)
       ? LESSONS[lesson].questions.map((q) => q.id).filter((id) => collected.includes(id))
@@ -23,6 +33,7 @@ function cleanProgress(lesson: LessonId, value: unknown): Progress {
       typeof bestStreak === "number" && Number.isSafeInteger(bestStreak) && bestStreak > 0
         ? bestStreak
         : 0,
+    ...(typeof seen === "object" && seen !== null && { seen: cleanSeen(lesson, seen as Record<string, unknown>) }),
   };
 }
 

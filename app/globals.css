@@ -50,6 +50,11 @@
   --kind-thing: oklch(52% 0.17 255);
   --kind-nature: oklch(62% 0.16 145);
   --kind-junior: oklch(56% 0.18 310);
+  --kind-verb: oklch(55% 0.18 25);
+  --kind-state: oklch(62% 0.16 50);
+  --kind-noun: oklch(52% 0.17 255);
+  --kind-time: oklch(62% 0.16 145);
+  --kind-phrase: oklch(56% 0.18 310);
 
   /* 色覚のちがいがあっても見分けられるか、となりどうしを確かめた順 */
   --climate-hokkaido: oklch(55% 0.17 262);
@@ -460,6 +465,132 @@ body {
   animation: char-in 420ms var(--ease-out) backwards;
 }
 
+/* ---- フラッシュ英単語 ---- */
+.flash {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 720px;
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: max(12px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+}
+
+.flash header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.flash header strong {
+  font-size: 1.375rem;
+  font-weight: 900;
+}
+
+.flash h2 {
+  font-size: 1.375rem;
+  font-weight: 900;
+  text-align: center;
+}
+
+.flash-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 20px 8px;
+  border-radius: 28px;
+  background: var(--paper);
+  text-align: center;
+}
+
+.flash-times {
+  padding: 2px 14px;
+  border-radius: 99px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  background: var(--tint);
+}
+
+.flash-word {
+  font-size: clamp(2rem, 11vw, 5.5rem);
+  font-weight: 900;
+  line-height: 1.2;
+  animation: fade-in 200ms var(--ease-out);
+}
+
+/* 意味が出てもカードが動かないように、2行分の高さをとっておく */
+.flash-meaning {
+  min-height: 3.6em;
+  font-size: clamp(1.375rem, 5vw, 2rem);
+  font-weight: 900;
+  line-height: 1.8;
+}
+
+.flash-meaning > span {
+  color: var(--ink-soft);
+}
+
+.flash-lead {
+  font-size: 0.9375rem;
+  text-align: center;
+}
+
+.flash .actions {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 10px;
+}
+
+.flash-list {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+}
+
+.flash-list button {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-height: 36px;
+  padding: 2px 14px;
+  border-radius: 12px;
+  background: var(--paper);
+  text-align: left;
+}
+
+.flash-list button:enabled {
+  cursor: pointer;
+}
+
+.flash-list button:focus-visible {
+  outline: 3px solid var(--ink);
+}
+
+.flash-list b {
+  font-weight: 900;
+}
+
+.flash-list span {
+  font-size: 0.875rem;
+}
+
+.flash footer {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.flash footer a {
+  text-decoration: underline;
+}
+
 /* ---- 教材をえらぶ画面 ---- */
 .lesson-select {
   display: flex;
@@ -720,7 +851,7 @@ body {
   grid-column: 1 / -1;
 }
 
-:is(.score, .lesson-count) progress {
+:is(.score, .lesson-count, .flash) progress {
   width: 100%;
   height: 14px;
   appearance: none;
@@ -730,17 +861,22 @@ body {
   background: var(--tint);
 }
 
-:is(.score, .lesson-count) progress::-webkit-progress-bar {
+:is(.score, .lesson-count, .flash) progress::-webkit-progress-bar {
   background: var(--tint);
 }
 
-:is(.score, .lesson-count) progress::-webkit-progress-value {
+:is(.score, .lesson-count, .flash) progress::-webkit-progress-value {
   border-radius: 7px;
   background: var(--sun);
 }
 
-:is(.score, .lesson-count) progress::-moz-progress-bar {
+:is(.score, .lesson-count, .flash) progress::-moz-progress-bar {
   background: var(--sun);
+}
+
+.flash > progress {
+  width: 100%;
+  height: 8px;
 }
 
 .streak {

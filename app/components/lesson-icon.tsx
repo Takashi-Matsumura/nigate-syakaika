@@ -87,6 +87,16 @@ const ICONS: Record<LessonId, { background: string; picture: ReactNode }> = {
       </>
     ),
   },
+  flash: {
+    background: "var(--chara-purple)",
+    picture: (
+      <>
+        <rect className="line" fill="var(--sea-line)" x="30" y="16" width="54" height="40" rx="8" />
+        <rect className="line" fill="var(--paper)" x="16" y="34" width="60" height="46" rx="8" />
+        <path className="line" fill="var(--sun)" d="M50 38 32 60h12l-4 16 20-23H47z" />
+      </>
+    ),
+  },
   words: {
     background: "var(--region-kanto)",
     picture: (

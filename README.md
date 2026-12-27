@@ -101,6 +101,7 @@ npm run deploy            # 書き出して、Cloudflare に公開する
 | `app/data/seas.ts` | 海・島・半島・湾などの名前、ヒント、豆知識 |
 | `app/data/symbols.ts` | 地図記号の名前、ヒント、豆知識 |
 | `app/data/symbol-shapes.ts` | 地図記号の形 |
+| `app/data/climate.ts` | 29の町の気温と降水量、6つの気候のヒント、豆知識 |
 | `app/data/characters.ts` | アカウントのキャラクター |
 | `app/data/map.json` | 地図とシルエットの形（生成したファイル） |
 | `app/data/landforms.json` | 地形図の色分けと、川や山などの形（生成したファイル） |
@@ -121,6 +122,7 @@ npm run deploy            # 書き出して、Cloudflare に公開する
 | 山脈・山地、平野・台地、盆地の範囲 | 標高をもとに、このアプリのために決めた**およその範囲**。公的に決められた境界ではない |
 | 琵琶湖の形 | Natural Earth |
 | 地図記号の形 | [地図記号一覧](https://www.gsi.go.jp/kohokocho/map-sign-tizukigou-2022-itiran.html)（国土地理院）をもとに作図 |
+| 気温と降水量 | [過去の気象データ検索](https://www.data.jma.go.jp/stats/etrn/index.php)（気象庁）の平年値（1991～2020年）をもとにグラフを作成 |
 | 県名・読みがな・県庁所在地・地方の区分、ヒント、豆知識 | 特定の資料からの転載ではなく、一般的な知識をもとに生成 AI（Claude）を使って書いたもの |
 
 文章中の漢字にはすべて読みを書いてあり、登録した学年に合わせてふりがなを出し分けます。
@@ -130,7 +132,7 @@ npm run deploy            # 書き出して、Cloudflare に公開する
 
 学年の判断には、小学校学習指導要領（平成29年告示）の学年別漢字配当表（`app/lib/kanji.ts`）を使っています。
 
-豆知識とヒントは、2026年12月に資料と照合しました。多くは、ウェブ検索の結果に出た内容での確認です。出典と、確認した日の記録は、都道府県が [docs/trivia-sources.md](docs/trivia-sources.md)、山・川・平野が [docs/landforms-sources.md](docs/landforms-sources.md)、海・島・半島が [docs/seas-sources.md](docs/seas-sources.md)、地図記号が [docs/symbols-sources.md](docs/symbols-sources.md) にあります。「日本一」や面積、生産量などは、年によって変わることもあります。
+豆知識とヒントは、2026年12月に資料と照合しました。多くは、ウェブ検索の結果に出た内容での確認です。出典と、確認した日の記録は、都道府県が [docs/trivia-sources.md](docs/trivia-sources.md)、山・川・平野が [docs/landforms-sources.md](docs/landforms-sources.md)、海・島・半島が [docs/seas-sources.md](docs/seas-sources.md)、地図記号が [docs/symbols-sources.md](docs/symbols-sources.md)、気候グラフが [docs/climate-sources.md](docs/climate-sources.md) にあります。「日本一」や面積、生産量などは、年によって変わることもあります。
 まちがいを見つけたら、Issue で教えてください。
 
 ## ライセンス

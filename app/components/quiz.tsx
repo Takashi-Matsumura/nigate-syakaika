@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { type Lesson, nameWithKana } from "../data/lessons";
+import { type Lesson, type LessonId, nameWithKana } from "../data/lessons";
 import {
   type Progress,
   type Retry,
@@ -10,17 +10,18 @@ import {
 import type { CharacterId } from "../data/characters";
 import { Avatar } from "./avatar";
 import { Furigana, plainText } from "./furigana";
+import { ClimateStage } from "./climate-stage";
 import { JapanStage } from "./japan-stage";
 import { LandformStage } from "./landform-stage";
 import { SeaStage } from "./sea-stage";
 import { SymbolStage } from "./symbol-stage";
 
-const STAGES = { prefectures: JapanStage, landforms: LandformStage, seas: SeaStage, symbols: SymbolStage };
+const STAGES = { prefectures: JapanStage, landforms: LandformStage, seas: SeaStage, symbols: SymbolStage, climate: ClimateStage };
 
 type Phase = "asking" | "revealed" | "known" | "unknown";
 
-export function Footer({ symbols = false }: { symbols?: boolean }) {
-  if (symbols)
+export function Footer({ lessonId }: { lessonId?: LessonId }) {
+  if (lessonId === "symbols")
     return (
       <footer>
         記号：
@@ -37,11 +38,20 @@ export function Footer({ symbols = false }: { symbols?: boolean }) {
     );
   return (
     <footer>
+      {lessonId === "climate" && (
+        <>
+          グラフ：
+          <a href="https://www.data.jma.go.jp/stats/etrn/index.php" target="_blank" rel="noreferrer">
+            「過去の気象データ検索」（気象庁）
+          </a>
+          の平年値（1991～2020年）をもとに作成。
+        </>
+      )}
       地図：
       <a href="https://www.gsi.go.jp/kankyochiri/gm_jpn.html" target="_blank" rel="noreferrer">
         「地球地図日本」（国土地理院）
       </a>
-      を加工して作成。琵琶湖は Natural Earth。はなれた島の一部は省いています。
+      を加工して作成。{lessonId !== "climate" && "琵琶湖は Natural Earth。"}はなれた島の一部は省いています。
       <small className="copyright">© 2026 Takashi Matsumura</small>
     </footer>
   );
@@ -367,7 +377,7 @@ export function Quiz({ lesson, group, player, initialProgress, onSave, onExit }:
           </div>
         )}
 
-        <Footer symbols={lesson.id === "symbols"} />
+        <Footer lessonId={lesson.id} />
       </aside>
     </main>
   );

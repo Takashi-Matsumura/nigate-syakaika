@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { CLIMATES, CLIMATE_ZONES } from "../app/data/climate.ts";
 import landformData from "../app/data/landforms.json" with { type: "json" };
 import { LANDFORMS } from "../app/data/landforms.ts";
 import { LESSONS } from "../app/data/lessons.ts";
@@ -41,10 +42,34 @@ test("問題の番号は重ならず、地図や記号にはすべて形があ�
 });
 
 test("初めの2つのヒントでは答えが分からない", () => {
+  for (const { name, look, reason } of CLIMATE_ZONES)
+    for (const hint of [look, reason]) assert.ok(!plain(hint).includes(name.slice(0, 2)), `${name}: ${hint}`);
   for (const { name, about, form } of SYMBOLS)
     for (const hint of [about, form]) assert.ok(!plain(hint).includes(name.slice(0, 2)), `${name}: ${hint}`);
   for (const { name, place, feature } of [...LANDFORMS, ...SEAS]) {
     for (const hint of [place, feature]) assert.ok(!plain(hint).includes(name.slice(0, 2)), `${name}: ${hint}`);
+  }
+});
+
+test("気候のグラフは、ヒントの説明と合っている", () => {
+  const sum = (values: number[], months: number[]) => months.reduce((total, m) => total + values[m - 1], 0);
+  for (const { zone, town, temperature, rain } of CLIMATES) {
+    assert.equal(temperature.length, 12);
+    assert.equal(rain.length, 12);
+    const winter = sum(rain, [12, 1, 2]);
+    const summer = sum(rain, [6, 7, 8]);
+    const year = rain.reduce((a, b) => a + b);
+    const coldest = Math.min(...temperature);
+    const hottest = Math.max(...temperature);
+    const fits = {
+      hokkaido: coldest < 0 && hottest < 23,
+      "japan-sea": winter > summer,
+      pacific: summer > winter * 2 && year > 1500,
+      highland: year < 1400 && hottest - coldest >= 24,
+      "inland-sea": year < 1500 && coldest > 4 && hottest - coldest < 24,
+      southwest: coldest >= 15,
+    }[zone];
+    assert.ok(fits, town);
   }
 });
 

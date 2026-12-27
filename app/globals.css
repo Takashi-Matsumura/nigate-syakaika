@@ -43,6 +43,16 @@
   --kind-landmark: oklch(52% 0.18 310);
   --kind-field: oklch(52% 0.13 150);
 
+  /* 色覚のちがいがあっても見分けられるか、となりどうしを確かめた順 */
+  --climate-hokkaido: oklch(55% 0.17 262);
+  --climate-japan-sea: oklch(66% 0.14 195);
+  --climate-pacific: oklch(60% 0.2 28);
+  --climate-highland: oklch(48% 0.13 310);
+  --climate-inland-sea: oklch(72% 0.15 75);
+  --climate-southwest: oklch(58% 0.15 145);
+  --graph-temperature: oklch(62% 0.2 28);
+  --graph-rain: oklch(62% 0.14 245);
+
   --chara-green: oklch(74% 0.13 160);
   --chara-blue: oklch(72% 0.12 255);
   --chara-purple: oklch(70% 0.14 310);
@@ -268,13 +278,66 @@ body {
   fill-opacity: 1;
 }
 
-/* 答えを下に出すあいだ、記号の札は小さくなって上へよける */
-.symbol-card {
+/* ---- 気候のグラフ ---- */
+.graph-card {
+  fill: var(--paper);
+}
+
+.climate-graph text {
+  fill: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.graph-grid {
+  stroke: var(--sea-line);
+}
+
+.graph-grid[data-zero="true"] {
+  stroke: var(--ink-soft);
+}
+
+.graph-bar {
+  fill: var(--graph-rain);
+}
+
+.graph-line {
+  fill: none;
+  stroke: var(--graph-temperature);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 折れ線がぼうに重なっても見えるよう、紙の色でふちどる */
+.graph-halo {
+  stroke: var(--paper);
+  stroke-width: 8;
+}
+
+.graph-dot {
+  fill: var(--graph-temperature);
+  stroke: var(--paper);
+  stroke-width: 1.5;
+}
+
+.graph-month:hover .graph-dot {
+  stroke: var(--ink);
+}
+
+.town {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+
+/* 答えを下に出すあいだ、問題の札は小さくなって上へよける */
+.question-card {
   transform-origin: 50% 0;
   transition: transform 700ms var(--ease-in-out);
 }
 
-.symbol-card[data-revealed="true"] {
+.question-card[data-revealed="true"] {
   transform: scale(0.66);
 }
 
@@ -296,7 +359,7 @@ body {
   margin-inline: auto;
 }
 
-.game[data-lesson="symbols"] .answer {
+.game:is([data-lesson="symbols"], [data-lesson="climate"]) .answer {
   inset: auto 4% 5%;
 }
 
@@ -1318,11 +1381,11 @@ kbd {
     inset: 10px auto auto 12px;
   }
 
-  .game[data-lesson="symbols"] .answer {
+  .game:is([data-lesson="symbols"], [data-lesson="climate"]) .answer {
     inset: auto 8px 8px;
   }
 
-  .symbol-card[data-revealed="true"] {
+  .question-card[data-revealed="true"] {
     transform: scale(0.56);
   }
 
@@ -1421,15 +1484,15 @@ kbd {
 
 /* はばのせまいスマホでは、答えが地図にかからないように小さくする */
 @media (max-width: 374px) {
-  .symbol-card[data-revealed="true"] {
+  .question-card[data-revealed="true"] {
     transform: scale(0.44);
   }
 
-  .game[data-lesson="seas"] .answer-name {
+  .game:is([data-lesson="seas"], [data-lesson="climate"]) .answer-name {
     font-size: 1.5rem;
   }
 
-  .game[data-lesson="seas"] .answer-capital {
+  .game:is([data-lesson="seas"], [data-lesson="climate"]) .answer-capital {
     font-size: 0.75rem;
   }
 }
@@ -1451,7 +1514,7 @@ kbd {
   }
 
   .landforms,
-  .symbol-card {
+  .question-card {
     transition: none;
   }
 

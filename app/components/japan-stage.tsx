@@ -59,6 +59,8 @@ export function Burst({ x, y, power }: { x: number; y: number; power: number }) 
 
 export type StageProps = {
   lesson: Lesson;
+  /** 練習しているまとまりの問題 */
+  questions: Question[];
   /** null のときは「私の地図」 */
   question: Question | null;
   questionKey: number;

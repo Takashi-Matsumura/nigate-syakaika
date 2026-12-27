@@ -24,6 +24,8 @@ export type Question = {
   note: string;
   hints: { label: string; text: string }[];
   trivia: string;
+  /** 英語の例文。あるときは、豆知識のかわりに例文と訳(trivia)を出す */
+  example?: string;
 };
 
 /** 問題のまとまり。「私の地図」で、まとまりごとに色と数を出す */
@@ -245,6 +247,8 @@ const industries: Lesson = {
   })),
 };
 
+const FLASH_GROUPS: Group[] = FLASH_KINDS.map(({ id, name }) => ({ id, name, juniorHigh: true, color: `var(--kind-${id})` }));
+
 const flash: Lesson = {
   id: "flash",
   title: "フラッシュ{英単語|えいたんご}",
@@ -254,7 +258,7 @@ const flash: Lesson = {
   thing: "{単語|たんご}",
   practice: true,
   flash: true,
-  groups: FLASH_KINDS.map(({ id, name }) => ({ id, name, juniorHigh: true, color: `var(--kind-${id})` })),
+  groups: FLASH_GROUPS,
   questions: FLASH_WORDS.map(({ id, kind, word, meaning }) => ({
     id,
     name: word,
@@ -267,6 +271,21 @@ const flash: Lesson = {
   })),
 };
 
+const ASK_MEANING = "この{英語|えいご}の{意味|いみ}は？";
+const LISTEN_AGAIN = "{音|おと}は、{何回|なんかい}{聞|き}いてもOK！";
+
+/** 「〜を{見|み}る」のような意味から、「〜を」などを除いた読みを作る */
+const kanaOf = (meaning: string) =>
+  meaning
+    .replace(/\{!?[^|{}]+\|([^|{}]+)\}/g, "$1")
+    .replace(/^（[^）]*）/, "")
+    .replace(/^〜(について|のように|を|に|の|が)?/, "");
+
+const firstKanaHint = (kana: string) => ({
+  label: "{意味|いみ}の{最初|さいしょ}の{文字|もじ}",
+  text: `「${kana[0]}」から{始|はじ}まる`,
+});
+
 const words: Lesson = {
   id: "words",
   title: "{英単語|えいたんご}の{聞|き}き{取|と}り",
@@ -277,22 +296,41 @@ const words: Lesson = {
   look: "{音|おと}をまねして、{声|こえ}に{出|だ}して{言|い}ってみよう。",
   practice: true,
   sound: true,
-  groups: WORD_KINDS.map(({ id, name, juniorHigh }) => ({ id, name, juniorHigh, color: `var(--kind-${id})` })),
-  questions: WORDS.map(({ id, word, meaning, kana, level, kind, about, trivia }) => ({
-    id,
-    name: word,
-    level,
-    group: kind,
-    ask: "この{英語|えいご}の{意味|いみ}は？",
-    lead: "{音|おと}は、{何回|なんかい}{聞|き}いてもOK！",
-    note: meaning,
-    hints: [
-      { label: "どんな{言葉|ことば}？", text: about },
-      { label: "つづり", text: word },
-      { label: "{意味|いみ}の{最初|さいしょ}の{文字|もじ}", text: `「${kana[0]}」から{始|はじ}まる` },
-    ],
-    trivia,
-  })),
+  groups: [
+    ...FLASH_GROUPS,
+    ...WORD_KINDS.filter(({ id }) => id !== "junior").map(({ id, name }) => ({ id, name, color: `var(--kind-${id})` })),
+  ],
+  questions: [
+    ...WORDS.map(({ id, word, meaning, kana, level, kind, about, trivia }) => ({
+      id,
+      name: word,
+      level,
+      group: FLASH_WORDS.find((w) => w.id === id)?.kind ?? kind,
+      ask: ASK_MEANING,
+      lead: LISTEN_AGAIN,
+      note: meaning,
+      hints: [{ label: "どんな{言葉|ことば}？", text: about }, { label: "つづり", text: word }, firstKanaHint(kana)],
+      trivia,
+    })),
+    ...FLASH_WORDS.flatMap(({ id, word, meaning, kind, example, translation }) =>
+      example && translation
+        ? [
+            {
+              id,
+              name: word,
+              level: 1 as const,
+              group: kind,
+              ask: ASK_MEANING,
+              lead: LISTEN_AGAIN,
+              note: meaning,
+              hints: [{ label: "つづり", text: word }, { label: "{文|ぶん}の{中|なか}では", text: example }, firstKanaHint(kanaOf(meaning))],
+              example,
+              trivia: translation,
+            },
+          ]
+        : [],
+    ),
+  ],
 };
 
 export const LESSONS: Record<LessonId, Lesson> = { prefectures, landforms, seas, symbols, climate, industries, flash, words };
@@ -330,6 +368,18 @@ export function subjectsFor(grade: number): Subject[] {
     }),
   }));
 }
+
+/** フラッシュ英単語で出会った単語を、聞き取りで先に出す */
+export const metFirst = (lesson: Lesson, seen: Record<number, number>): Lesson =>
+  lesson.id !== "words"
+    ? lesson
+    : {
+        ...lesson,
+        questions: lesson.questions.map((q) => {
+          if (seen[q.id]) return { ...q, level: 1, lead: "フラッシュで{出会|であ}った{単語|たんご}だよ！" };
+          return FLASH_GROUPS.some(({ id }) => id === q.group) ? { ...q, level: 2 } : q;
+        }),
+      };
 
 export const subjectOf = ({ id }: Lesson) => SUBJECTS.find(({ lessons }) => lessons.some((l) => l.id === id))!;
 

@@ -49,7 +49,6 @@
   --kind-food: oklch(55% 0.18 25);
   --kind-thing: oklch(52% 0.17 255);
   --kind-nature: oklch(62% 0.16 145);
-  --kind-junior: oklch(56% 0.18 310);
   --kind-verb: oklch(55% 0.18 25);
   --kind-state: oklch(62% 0.16 50);
   --kind-noun: oklch(52% 0.17 255);
@@ -345,9 +344,67 @@ body {
   font-weight: 900;
 }
 
-.word-cell {
-  font-size: 20px;
+.word-table {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  grid-auto-rows: 84px;
+  align-content: start;
+  gap: 8px;
+  padding: 12px;
+}
+
+.word-table li {
+  border-radius: 16px;
+  background: color-mix(in oklab, var(--paper) 45%, transparent);
+}
+
+.word-table button {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  padding: 4px;
+  border-radius: 16px;
+  font-size: 0.875rem;
   font-weight: 900;
+  line-height: 1.2;
+  background: var(--paper);
+  cursor: pointer;
+}
+
+.word-table button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -3px;
+}
+
+.word-table svg {
+  width: 46px;
+  height: 46px;
+}
+
+/* 例文。押すと音が出る */
+.say {
+  display: block;
+  padding: 2px 0;
+  font-weight: 900;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.say::before {
+  content: "▶ ";
+}
+
+.say:focus-visible {
+  outline: 3px solid var(--ink);
 }
 
 /* 2語の単語のあいだを、つめない */

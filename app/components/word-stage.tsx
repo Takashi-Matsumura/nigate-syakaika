@@ -4,9 +4,6 @@ import { GradeContext } from "./furigana";
 import { Burst, type StageProps } from "./japan-stage";
 import { WordPicture, hasPicture } from "./word-picture";
 
-const COLUMNS = 9;
-const CELL = 100;
-
 /** 音が出ているスピーカー */
 const Speaker = () => (
   <g className="picture">
@@ -15,8 +12,8 @@ const Speaker = () => (
   </g>
 );
 
-/** 英単語の問題。音だけを聞かせて、答え合わせで絵を見せる。「私の単語」では表にならぶ */
-export function WordStage({ lesson, question, questionKey, revealed, celebrate, collected }: StageProps) {
+/** 英単語の問題。音だけを聞かせて、答え合わせで絵を見せる。「私の単語」では表にならび、押すと音が出る */
+export function WordStage({ lesson, questions, question, questionKey, revealed, celebrate, collected }: StageProps) {
   const word = question?.name;
   const grade = useContext(GradeContext);
 
@@ -27,45 +24,32 @@ export function WordStage({ lesson, question, questionKey, revealed, celebrate, 
     return stopSpeaking;
   }, [word, grade, questionKey, revealed]);
 
-  if (!question || !word) {
-    const rows = Math.ceil(lesson.questions.length / COLUMNS);
+  if (!question || !word)
     return (
-      <svg
-        className="stage-svg"
-        viewBox={`0 0 ${COLUMNS * CELL} ${rows * CELL}`}
-        role="img"
-        aria-label={`英単語の表。${collected.length}この単語が見えている`}
-      >
-        {lesson.questions.map(({ id, name, group }, i) => {
-          const done = collected.includes(id);
-          return (
-            <g key={id} transform={`translate(${(i % COLUMNS) * CELL} ${Math.floor(i / COLUMNS) * CELL})`}>
-              <title>{done ? name : "まだ見つけていないよ"}</title>
-              <rect className="symbol-cell" data-done={done} x={5} y={5} width={90} height={90} rx={18} />
-              {done &&
-                (hasPicture(name) ? (
-                  <g transform="translate(18 18) scale(.64)">
+      <ul className="word-table" aria-label={`英単語の表。${collected.length}この単語が見えている`}>
+        {lesson.groups.flatMap((g) => questions.filter((q) => q.group === g.id)).map(({ id, name, group }) => (
+          <li key={id}>
+            {collected.includes(id) ? (
+              <button
+                type="button"
+                lang="en"
+                onClick={() => speak(name, grade)}
+                style={{ color: lesson.groups.find((g) => g.id === group)!.color }}
+              >
+                {hasPicture(name) && (
+                  <svg viewBox="0 0 100 100" aria-hidden="true">
                     <WordPicture word={name} />
-                  </g>
-                ) : (
-                  <text
-                    className="word-cell"
-                    x={50}
-                    y={56}
-                    textAnchor="middle"
-                    style={{ fill: lesson.groups.find((g) => g.id === group)!.color }}
-                    textLength={name.length > 7 ? 80 : undefined}
-                    lengthAdjust="spacingAndGlyphs"
-                  >
-                    {name}
-                  </text>
-                ))}
-            </g>
-          );
-        })}
-      </svg>
+                  </svg>
+                )}
+                {name}
+              </button>
+            ) : (
+              <span className="sr-only">まだ見つけていないよ</span>
+            )}
+          </li>
+        ))}
+      </ul>
     );
-  }
 
   const showPicture = revealed && hasPicture(word);
   return (

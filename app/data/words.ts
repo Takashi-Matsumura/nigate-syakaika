@@ -3,12 +3,12 @@
 
 export type WordKind = "animal" | "food" | "thing" | "nature" | "junior";
 
-export const WORD_KINDS: { id: WordKind; name: string; juniorHigh?: boolean }[] = [
+export const WORD_KINDS: { id: WordKind; name: string }[] = [
   { id: "animal", name: "{動物|どうぶつ}" },
   { id: "food", name: "{食|た}べ{物|もの}" },
   { id: "thing", name: "{身|み}の{回|まわ}り" },
   { id: "nature", name: "{自然|しぜん}・{色|いろ}" },
-  { id: "junior", name: "{中学|ちゅうがく}の{単語|たんご}", juniorHigh: true },
+  { id: "junior", name: "{中学|ちゅうがく}の{単語|たんご}" },
 ];
 
 export type Word = {

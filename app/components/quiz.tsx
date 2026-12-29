@@ -10,11 +10,11 @@ import {
 import type { CharacterId } from "../data/characters";
 import { Avatar } from "./avatar";
 import { Furigana, GradeContext, plainText } from "./furigana";
+import { AiStage, LandStage } from "./card-stage";
 import { ClimateStage } from "./climate-stage";
 import { IndustryStage } from "./industry-stage";
 import { ItStage } from "./it-stage";
 import { JapanStage } from "./japan-stage";
-import { LandStage } from "./land-stage";
 import { LandformStage } from "./landform-stage";
 import { SeaStage } from "./sea-stage";
 import { SituationStage } from "./situation-stage";
@@ -23,7 +23,7 @@ import { SymbolStage } from "./symbol-stage";
 import { WordStage } from "./word-stage";
 import { speak } from "../lib/speech";
 
-const STAGES = { prefectures: JapanStage, landforms: LandformStage, seas: SeaStage, symbols: SymbolStage, climate: ClimateStage, industries: IndustryStage, lands: LandStage, words: WordStage, speak: SpeakStage, it: ItStage, situations: SituationStage };
+const STAGES = { prefectures: JapanStage, landforms: LandformStage, seas: SeaStage, symbols: SymbolStage, climate: ClimateStage, industries: IndustryStage, lands: LandStage, words: WordStage, speak: SpeakStage, it: ItStage, situations: SituationStage, ai: AiStage };
 
 type Phase = "asking" | "revealed" | "known" | "unknown";
 
@@ -43,7 +43,7 @@ export function Footer({ lessonId }: { lessonId?: LessonId }) {
         <small className="copyright">© 2026 Takashi Matsumura</small>
       </footer>
     );
-  if (lessonId === "lands" || lessonId === "it" || lessonId === "situations")
+  if (lessonId === "ai" || lessonId === "lands" || lessonId === "it" || lessonId === "situations")
     return (
       <footer>
         <small className="copyright">© 2026 Takashi Matsumura</small>

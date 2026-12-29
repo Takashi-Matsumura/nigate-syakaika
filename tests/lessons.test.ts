@@ -4,6 +4,7 @@ import { CLIMATES, CLIMATE_ZONES } from "../app/data/climate.ts";
 import { INDUSTRIES } from "../app/data/industries.ts";
 import landformData from "../app/data/landforms.json" with { type: "json" };
 import { IT_WORDS } from "../app/data/it-words.ts";
+import { LANDS } from "../app/data/lands.ts";
 import { LANDFORMS } from "../app/data/landforms.ts";
 import { LESSONS, SENTENCE_ID, SUBJECTS, heardFirst, metFirst, subjectsFor } from "../app/data/lessons.ts";
 import seaData from "../app/data/seas.json" with { type: "json" };
@@ -109,6 +110,34 @@ test("「これ、どうする？」の画面は、漢字に読みがあり、�
   }
   // ふつうの画面もまぜて、全部をうたがう練習にしない
   assert.equal(SITUATIONS.filter((s) => s.safe).length, 3);
+});
+
+test("「土地を変えた人びと」は、漢字に読みがあり、ヒントと絵の説明に答えがない", () => {
+  /** 問題文、初めの2つのヒント、昔の絵の説明に書いてはいけない言葉 */
+  const secrets: Record<number, RegExp> = {
+    5001: /松|まつ|林|木/,
+    5002: /堤防|ていぼう|かべ/,
+    5003: /茶|ちゃ/,
+    5004: /作り直|つくりなお|堤防|ていぼう/,
+    5005: /ポンプ|くみ|堤防|ていぼう/,
+    5006: /しめき|締め切|堤防|ていぼう|湖/,
+    5007: /橋|はし|アーチ/,
+    5008: /トンネル|ほる|ほって/,
+    5009: /遠く|とおく|水路|引/,
+    5010: /上流|川の上|水路/,
+    5011: /水門|すいもん|調節/,
+    5012: /発電|電気|船/,
+  };
+  assert.deepEqual(Object.keys(secrets).map(Number), LANDS.map((l) => l.id));
+  for (const { id, title, place, ask, action, look, think, alt } of LANDS) {
+    assert.doesNotMatch(`${title}${place}`.replace(/\{!?[^|{}]+\|[ぁ-んァ-ヶー]+\}/g, ""), /[\p{Script=Han}{}|]/u, title);
+    // 答えにはふりがなをつけないので、1年生でも読める漢字だけにする
+    assert.ok(canRead(action, 1), action);
+    for (const text of [ask, look, think, alt.before]) assert.doesNotMatch(plain(text), secrets[id], title);
+  }
+  // 1問だけの種類では、次の問題を選べない
+  const { groups, questions } = LESSONS.lands;
+  for (const { id } of groups) assert.ok(questions.filter((q) => q.group === id).length >= 2, id);
 });
 
 test("フラッシュは、新しい単語に会ったことのある単語をまぜ、2周する", () => {

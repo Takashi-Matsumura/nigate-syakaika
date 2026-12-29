@@ -45,6 +45,9 @@
   --kind-farm: oklch(62% 0.16 145);
   --kind-fish: oklch(52% 0.17 255);
   --kind-factory: oklch(56% 0.18 310);
+  --kind-wild: oklch(62% 0.16 50);
+  --kind-tideland: oklch(52% 0.17 255);
+  --kind-water: oklch(58% 0.12 185);
   --kind-animal: oklch(62% 0.16 50);
   --kind-food: oklch(55% 0.18 25);
   --kind-thing: oklch(52% 0.17 255);
@@ -869,7 +872,7 @@ body {
   margin-inline: auto;
 }
 
-.game:is([data-lesson="symbols"], [data-lesson="climate"], [data-lesson="words"], [data-lesson="speak"], [data-lesson="it"], [data-lesson="situations"]) .answer {
+.game:is([data-lesson="symbols"], [data-lesson="climate"], [data-lesson="words"], [data-lesson="speak"], [data-lesson="it"], [data-lesson="situations"], [data-lesson="lands"]) .answer {
   inset: auto 4% 5%;
 }
 
@@ -2059,7 +2062,7 @@ kbd {
     inset: 10px auto auto 12px;
   }
 
-  .game:is([data-lesson="symbols"], [data-lesson="climate"], [data-lesson="words"], [data-lesson="speak"], [data-lesson="it"], [data-lesson="situations"]) .answer {
+  .game:is([data-lesson="symbols"], [data-lesson="climate"], [data-lesson="words"], [data-lesson="speak"], [data-lesson="it"], [data-lesson="situations"], [data-lesson="lands"]) .answer {
     inset: auto 8px 8px;
   }
 

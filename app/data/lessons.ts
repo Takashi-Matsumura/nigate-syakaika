@@ -3,6 +3,7 @@ import { CLIMATES, CLIMATE_ZONES } from "./climate.ts";
 import { FLASH_KINDS, FLASH_WORDS } from "./flash.ts";
 import { INDUSTRIES, INDUSTRY_KINDS } from "./industries.ts";
 import { IT_KINDS, IT_WORDS } from "./it-words.ts";
+import { LANDS, LAND_KINDS } from "./lands.ts";
 import { LANDFORMS, LANDFORM_KINDS } from "./landforms.ts";
 import { PREFECTURES, REGIONS, hintsFor } from "./prefectures.ts";
 import { SEAS, SEA_KINDS } from "./seas.ts";
@@ -45,7 +46,7 @@ export type Group = {
   juniorHigh?: boolean;
 };
 
-export type LessonId = "prefectures" | "landforms" | "seas" | "symbols" | "climate" | "industries" | "flash" | "words" | "speak" | "it" | "situations";
+export type LessonId = "prefectures" | "landforms" | "seas" | "symbols" | "climate" | "industries" | "lands" | "flash" | "words" | "speak" | "it" | "situations";
 
 export type Lesson = {
   /** 記録の保存先の名前にもなるので、あとから変えない */
@@ -254,6 +255,35 @@ const industries: Lesson = {
     note: "product" in industry ? `${PRODUCT_LABELS[industry.product] ?? industry.product}の{生産|せいさん}が{日本一|にほんいち}` : industry.place,
     hints: placeHints(industry),
     trivia: industry.trivia,
+  })),
+};
+
+const lands: Lesson = {
+  id: "lands",
+  title: "{土地|とち}を{変|か}えた{人|ひと}びと",
+  short: "{土地|とち}の{工夫|くふう}",
+  about: "{昔|むかし}の{人|ひと}が{困|こま}っていたことを{見|み}て、{自分|じぶん}ならどうするか{言|い}ってみよう",
+  everything: "{土地|とち}の{工夫|くふう}",
+  thing: "{工夫|くふう}",
+  talk: { check: "にた{考|かんが}えを{言|い}えた？", yes: "{言|い}えた！", recap: "その{後|あと}の{話|はなし}" },
+  look: "{昔|むかし}の{人|ひと}は、こうしたよ。ほかの{考|かんが}えでも、{困|こま}りごとをへらせるならOK。",
+  practice: true,
+  groups: LAND_KINDS.map(({ id, name }) => ({ id, name, color: `var(--kind-${id})` })),
+  questions: LANDS.map(({ id, kind, place, level, ask, action, result, look, think, used, trivia }) => ({
+    id,
+    name: action,
+    sentence: true,
+    level,
+    group: kind,
+    ask,
+    lead: `ここは、${place}だよ。`,
+    note: result,
+    hints: [
+      { label: "どんな{土地|とち}？", text: look },
+      { label: "{考|かんが}えよう", text: think },
+      { label: "{使|つか}った{物|もの}", text: used },
+    ],
+    trivia,
   })),
 };
 
@@ -468,7 +498,7 @@ const situations: Lesson = {
   })),
 };
 
-export const LESSONS: Record<LessonId, Lesson> = { prefectures, landforms, seas, symbols, climate, industries, flash, words, speak: speaking, it: itWords, situations };
+export const LESSONS: Record<LessonId, Lesson> = { prefectures, landforms, seas, symbols, climate, industries, lands, flash, words, speak: speaking, it: itWords, situations };
 
 /** 教科。教材を選ぶ画面と「見つけた」の数は、教科ごとに分ける */
 export type Subject = {
@@ -484,7 +514,7 @@ export const SUBJECTS: Subject[] = [
     id: "social",
     name: "{社会|しゃかい}",
     master: "{地図|ちず}{博士|はかせ}だ！",
-    lessons: [prefectures, landforms, seas, symbols, climate, industries],
+    lessons: [prefectures, landforms, seas, symbols, climate, industries, lands],
   },
   { id: "english", name: "{英語|えいご}", master: "{英語|えいご}{博士|はかせ}だ！", lessons: [flash, words, speaking] },
   { id: "it", name: "IT", master: "IT{博士|はかせ}だ！", lessons: [itWords, situations] },

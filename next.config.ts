@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   // サーバを使わず、ファイルだけで配れる形（out フォルダ）に書き出す
   output: "export",
   experimental: {
-    agentFeedback: true,
+    agentFeedback: false,
   },
   turbopack: {
     rules: {

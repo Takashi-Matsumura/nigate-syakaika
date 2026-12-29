@@ -1,4 +1,5 @@
 import { isJuniorHigh } from "../lib/profile.ts";
+import { AI_KINDS, AI_QUESTIONS } from "./ai.ts";
 import { CLIMATES, CLIMATE_ZONES } from "./climate.ts";
 import { FLASH_KINDS, FLASH_WORDS } from "./flash.ts";
 import { INDUSTRIES, INDUSTRY_KINDS } from "./industries.ts";
@@ -46,7 +47,7 @@ export type Group = {
   juniorHigh?: boolean;
 };
 
-export type LessonId = "prefectures" | "landforms" | "seas" | "symbols" | "climate" | "industries" | "lands" | "flash" | "words" | "speak" | "it" | "situations";
+export type LessonId = "prefectures" | "landforms" | "seas" | "symbols" | "climate" | "industries" | "lands" | "flash" | "words" | "speak" | "it" | "situations" | "ai";
 
 export type Lesson = {
   /** 記録の保存先の名前にもなるので、あとから変えない */
@@ -498,7 +499,37 @@ const situations: Lesson = {
   })),
 };
 
-export const LESSONS: Record<LessonId, Lesson> = { prefectures, landforms, seas, symbols, climate, industries, lands, flash, words, speak: speaking, it: itWords, situations };
+const ai: Lesson = {
+  id: "ai",
+  title: "AIになってみよう",
+  short: "AIになろう",
+  about: "AIの{役|やく}になって、{何|なん}と{答|こた}えるか{言|い}ってみよう",
+  everything: "AIになってみよう",
+  thing: "AIメモ",
+  talk: { check: "にた{答|こた}えを{言|い}えた？", yes: "{言|い}えた！", recap: "AIのひみつ" },
+  look: "ちがう{答|こた}えでも、{理由|りゆう}を{言|い}えたらOK。どうしてそう{考|かんが}えたのかも{言|い}ってみよう。",
+  practice: true,
+  groups: AI_KINDS.map(({ id, name }) => ({ id, name, color: `var(--kind-${id})` })),
+  questions: AI_QUESTIONS.map(({ id, kind, level, juniorHigh, ask, action, reason, look, think, clue, trivia }) => ({
+    id,
+    name: action,
+    sentence: true,
+    level,
+    group: kind,
+    juniorHigh,
+    ask,
+    lead: kind === "people" ? "ここではAIにならずに、きみの{考|かんが}えを{言|い}おう。" : "きみは、AIだよ。{何|なん}と{答|こた}える？",
+    note: reason,
+    hints: [
+      { label: "よく{見|み}よう", text: look },
+      { label: "{考|かんが}えよう", text: think },
+      { label: "もう{少|すこ}し", text: clue },
+    ],
+    trivia,
+  })),
+};
+
+export const LESSONS: Record<LessonId, Lesson> = { prefectures, landforms, seas, symbols, climate, industries, lands, flash, words, speak: speaking, it: itWords, situations, ai };
 
 /** 教科。教材を選ぶ画面と「見つけた」の数は、教科ごとに分ける */
 export type Subject = {
@@ -517,7 +548,7 @@ export const SUBJECTS: Subject[] = [
     lessons: [prefectures, landforms, seas, symbols, climate, industries, lands],
   },
   { id: "english", name: "{英語|えいご}", master: "{英語|えいご}{博士|はかせ}だ！", lessons: [flash, words, speaking] },
-  { id: "it", name: "IT", master: "IT{博士|はかせ}だ！", lessons: [itWords, situations] },
+  { id: "it", name: "IT", master: "IT{博士|はかせ}だ！", lessons: [itWords, situations, ai] },
 ];
 
 /** その学年に出す教材と問題だけにした教科。出す問題のない教材は除く。中学生には、中学生用のまとまりを先にならべる */

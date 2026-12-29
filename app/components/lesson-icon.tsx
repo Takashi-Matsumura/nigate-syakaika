@@ -143,6 +143,19 @@ const ICONS: Record<LessonId, { background: string; picture: ReactNode }> = {
       </>
     ),
   },
+  ai: {
+    background: "var(--chara-purple)",
+    picture: (
+      <>
+        <path className="line" fill="none" d="M50 30V16" />
+        <circle className="line" fill="var(--coral)" cx="50" cy="14" r="7" />
+        <path className="line" fill="var(--chara-metal)" d="M10 50h12v20H10zM78 50h12v20H78z" />
+        <rect className="line" fill="var(--paper)" x="20" y="30" width="60" height="54" rx="14" />
+        <path fill="none" stroke="var(--ink)" strokeWidth="11" strokeLinecap="round" d="M38 52h.1M62 52h.1" />
+        <path className="line" fill="none" strokeLinecap="round" d="M38 68q12 9 24 0" />
+      </>
+    ),
+  },
   words: {
     background: "var(--region-kanto)",
     picture: (

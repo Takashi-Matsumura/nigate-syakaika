@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { AI_KINDS, AI_QUESTIONS } from "../app/data/ai.ts";
 import { CLIMATES, CLIMATE_ZONES } from "../app/data/climate.ts";
 import { INDUSTRIES } from "../app/data/industries.ts";
 import landformData from "../app/data/landforms.json" with { type: "json" };
@@ -138,6 +139,41 @@ test("「土地を変えた人びと」は、漢字に読みがあり、ヒン�
   // 1問だけの種類では、次の問題を選べない
   const { groups, questions } = LESSONS.lands;
   for (const { id } of groups) assert.ok(questions.filter((q) => q.group === id).length >= 2, id);
+});
+
+test("「AIになってみよう」は、漢字に読みがあり、初めの2つのヒントと絵の説明に答えがない", () => {
+  /** 問題文、初めの2つのヒント、問題の絵の説明に書いてはいけない言葉 */
+  const secrets: Record<number, RegExp> = { 
+    6001: /分からない|わからない|まちが/,
+    6002: /ところ|所/,
+    6003: /まちが|ちがう/,
+    6004: /うさぎ|しか/,
+    6005: /雪/,
+    6006: /ちがう|ソラ|モモ/,
+    6007: /名前|名まえ|まちが/,
+    6008: /ときどき/,
+    6009: /何の|なんの/,
+    6010: /やさしい/,
+    6011: /どこ/,
+    6012: /じかん|もちもの|時間|持ち物/,
+    6013: /自分/,
+    6014: /図かん|たしかめ/,
+    6015: /ちがい/,
+    6016: /著作権|作りなお/,
+  };
+  assert.deepEqual(Object.keys(secrets).map(Number), AI_QUESTIONS.map((q) => q.id));
+  for (const { id, title, ask, action, look, think, alt } of AI_QUESTIONS) {
+    assert.doesNotMatch(title.replace(/\{!?[^|{}]+\|[ぁ-んァ-ヶー]+\}/g, ""), /[\p{Script=Han}{}|]/u, title);
+    // 答えにはふりがなをつけないので、1年生でも読める漢字だけにする
+    assert.ok(canRead(action, 1), action);
+    for (const text of [ask, look, think, alt.before]) assert.doesNotMatch(plain(text), secrets[id], title);
+  }
+  // どの種類も、小学生に3問、中学生に1問多く出す
+  for (const { id } of AI_KINDS) {
+    const questions = AI_QUESTIONS.filter(({ kind }) => kind === id);
+    assert.equal(questions.length, 4, id);
+    assert.equal(questions.filter(({ juniorHigh }) => juniorHigh).length, 1, id);
+  }
 });
 
 test("フラッシュは、新しい単語に会ったことのある単語をまぜ、2周する", () => {

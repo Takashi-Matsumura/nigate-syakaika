@@ -87,6 +87,19 @@ const ICONS: Record<LessonId, { background: string; picture: ReactNode }> = {
       </>
     ),
   },
+  lands: {
+    background: "var(--sea-line)",
+    picture: (
+      <>
+        <circle className="line" fill="var(--sun)" cx="76" cy="24" r="12" />
+        <path className="line" fill="var(--relief-1)" d="M-4 62q28-26 54-8t54-8v58H-4z" />
+        <path className="line" fill="var(--chara-green)" d="M50 104V54q26 14 54-8v58z" />
+        <path className="line" fill="none" d="M66 104V60M84 104V56" />
+        <path fill="none" stroke="var(--ink)" strokeWidth="7" strokeLinecap="round" d="M50 90V30" />
+        <path className="line" fill="var(--coral)" d="M50 14 22 24l28 12z" />
+      </>
+    ),
+  },
   flash: {
     background: "var(--chara-purple)",
     picture: (
